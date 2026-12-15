@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090A0F"/>
+      <stop offset="55%" stop-color="#11131C"/>
+      <stop offset="100%" stop-color="#18150B"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFD000"/>
+      <stop offset="100%" stop-color="#FF8A00"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F0FF"/>
+      <stop offset="100%" stop-color="#0088FF"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="420" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="420" rx="20" fill="url(#grid)"/>
+  <rect x="1.5" y="1.5" width="1197" height="417" rx="18.5" fill="none" stroke="#FFD000" stroke-opacity="0.28" stroke-width="3"/>
+
+  <!-- Top Pill -->
+  <rect x="56" y="42" width="335" height="32" rx="16" fill="#FFD000" fill-opacity="0.12" stroke="#FFD000" stroke-opacity="0.5"/>
+  <circle cx="75" cy="58" r="5" fill="#FFD000"/>
+  <text x="90" y="63" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13" font-weight="700" fill="#FFD000" letter-spacing="1.2">iQOO BUILDERS CUP  •  HEALTHTECH TRACK</text>
+
+  <!-- Title -->
+  <text x="56" y="136" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="60" font-weight="800" fill="#FFFFFF" letter-spacing="-1">Physio<tspan fill="url(#gold)">Mirror</tspan></text>
+  <text x="56" y="178" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="23" font-weight="500" fill="#D0D5DD">The On-Device AI Physiotherapist Built for Bharat</text>
+
+  <text x="56" y="222" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="15.5" fill="#98A2B3">Turns any smartphone into an offline, gyro-calibrated 3D biomechanics lab:</text>
+  <text x="56" y="246" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="15.5" fill="#98A2B3">33-joint real-time form correction, regional voice coaching &amp; doctor-ready ROM reports.</text>
+
+  <!-- Feature Badges -->
+  <g transform="translate(56, 282)">
+    <rect x="0" y="0" width="160" height="38" rx="10" fill="#1A1D29" stroke="#2E3448"/>
+    <text x="80" y="24" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#00F0FF">33 Joints @ 60 FPS</text>
+
+    <rect x="172" y="0" width="182" height="38" rx="10" fill="#1A1D29" stroke="#2E3448"/>
+    <text x="263" y="24" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#FFD000">6-Axis IMU Tilt Fix</text>
+
+    <rect x="366" y="0" width="176" height="38" rx="10" fill="#1A1D29" stroke="#2E3448"/>
+    <text x="454" y="24" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#32D583">100% Zero-Upload</text>
+  </g>
+
+  <g transform="translate(56, 332)">
+    <rect x="0" y="0" width="248" height="38" rx="10" fill="#1A1D29" stroke="#2E3448"/>
+    <text x="124" y="24" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#F2F4F7">Hindi • Tamil • Telugu • English</text>
+
+    <rect x="260" y="0" width="282" height="38" rx="10" fill="#1A1D29" stroke="#2E3448"/>
+    <text x="401" y="24" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#FDB022">12 KB WhatsApp Clinical Card</text>
+  </g>
+
+  <!-- Right Side Smartphone Mockup & Biomechanics HUD -->
+  <g transform="translate(725, 36)">
+    <!-- Phone Frame -->
+    <rect x="0" y="0" width="415" height="348" rx="26" fill="#0D1017" stroke="#343B4F" stroke-width="3"/>
+    <rect x="12" y="12" width="391" height="324" rx="18" fill="#121722"/>
+
+    <!-- Top HUD Bar -->
+    <rect x="24" y="24" width="136" height="28" rx="8" fill="#090D14" stroke="#00F0FF" stroke-opacity="0.4"/>
+    <circle cx="38" cy="38" r="4.5" fill="#32D583"/>
+    <text x="50" y="42" font-family="monospace" font-size="11.5" font-weight="700" fill="#E4E7EC">NPU 14.2ms • 60FPS</text>
+
+    <rect x="252" y="24" width="138" height="28" rx="8" fill="#090D14" stroke="#FFD000" stroke-opacity="0.45"/>
+    <text x="321" y="42" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#FFD000">GYRO PITCH +16.4°</text>
+
+    <!-- Stylized 3D Rehab Skeleton (Squat Pose) -->
+    <!-- Head -->
+    <circle cx="208" cy="86" r="14" fill="none" stroke="#00F0FF" stroke-width="3"/>
+    <!-- Spine / Torso -->
+    <line x1="208" y1="100" x2="195" y2="176" stroke="#00F0FF" stroke-width="4" stroke-linecap="round"/>
+    <!-- Arms extended forward for balance -->
+    <line x1="204" y1="118" x2="255" y2="132" stroke="#00F0FF" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="204" y1="118" x2="156" y2="134" stroke="#00F0FF" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Hip to Knee (Thigh) -->
+    <line x1="195" y1="176" x2="246" y2="210" stroke="#32D583" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="195" y1="176" x2="154" y2="214" stroke="#FF4D4F" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Knee to Ankle (Shin) -->
+    <line x1="246" y1="210" x2="238" y2="274" stroke="#32D583" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="154" y1="214" x2="168" y2="274" stroke="#FF4D4F" stroke-width="4.5" stroke-linecap="round"/>
+
+    <!-- Joint Nodes -->
+    <circle cx="204" cy="118" r="5" fill="#FFFFFF"/>
+    <circle cx="195" cy="176" r="6" fill="#FFD000"/>
+    <circle cx="246" cy="210" r="6.5" fill="#32D583"/>
+    <circle cx="154" cy="214" r="7.5" fill="#FF4D4F"/>
+    <circle cx="238" cy="274" r="5" fill="#FFFFFF"/>
+    <circle cx="168" cy="274" r="5" fill="#FFFFFF"/>
+
+    <!-- Angle Arc & Callout Right Knee (Good) -->
+    <rect x="264" y="192" width="122" height="44" rx="8" fill="#0D2818" stroke="#32D583"/>
+    <text x="274" y="210" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#32D583">R-KNEE FLEXION</text>
+    <text x="274" y="227" font-family="monospace" font-size="13" font-weight="700" fill="#FFFFFF">94.2° (TARGET)</text>
+
+    <!-- Fault Alert Callout Left Knee (Valgus Cave-in) -->
+    <rect x="24" y="194" width="118" height="46" rx="8" fill="#2C1215" stroke="#FF4D4F"/>
+    <text x="33" y="212" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#FF4D4F">VALGUS FAULT!</text>
+    <text x="33" y="229" font-family="monospace" font-size="12" font-weight="700" fill="#FFDADA">+14.1° Cave-In</text>
+
+    <!-- Bottom Voice Coaching Banner -->
+    <rect x="24" y="288" width="367" height="36" rx="10" fill="#1C1910" stroke="#FFD000" stroke-opacity="0.6"/>
+    <circle cx="44" cy="306" r="6" fill="#FFD000"/>
+    <text x="60" y="311" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#FFF3C4">Voice (HI): "बायाँ घुटना बाहर रखें — पंजों की सीध में"  •  Rep 8/12</text>
+  </g>
+</svg>
