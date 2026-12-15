@@ -1,0 +1,7 @@
+# MediaPipe model files are downloaded, not committed (see README.md).
+*.task
+
+# Native build artifacts
+.cxx/
+build/
+cxx/

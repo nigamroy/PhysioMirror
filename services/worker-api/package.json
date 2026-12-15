@@ -1,0 +1,28 @@
+{
+  "name": "@physiomirror/worker-api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "PhysioMirror API ported to a Cloudflare Worker (Hono + D1/SQLite). Prototype — not production.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "start": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply rehabcoach-d1 --local",
+    "db:migrate:remote": "wrangler d1 migrations apply rehabcoach-d1 --remote",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "hono": "^4.13.8",
+    "jose": "^6.2.12"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.10.4",
+    "@cloudflare/workers-types": "^5.20260917.1",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7",
+    "wrangler": "^4.93.1"
+  }
+}

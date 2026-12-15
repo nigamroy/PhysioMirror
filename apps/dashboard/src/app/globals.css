@@ -1,0 +1,147 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Focus visibility — consistent teal ring on keyboard focus.          */
+/* ------------------------------------------------------------------ */
+@layer base {
+  :focus-visible {
+    outline: 2px solid theme('colors.teal.600');
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion utilities (plain CSS so they also work for SVG-adjacent      */
+/* wrappers and content injected outside Tailwind class lists).        */
+/* ------------------------------------------------------------------ */
+
+/* Subtle fade-in for page content and freshly revealed panels. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 240ms ease-out both;
+}
+
+/* Expandable rows / detail panels: grow from 0 height + fade. Uses the
+   grid-rows trick so no fixed max-height is needed. */
+@keyframes expand-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.expandable {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms ease-out;
+}
+
+.expandable[data-expanded='true'] {
+  grid-template-rows: 1fr;
+}
+
+.expandable > .expandable-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.expandable[data-expanded='true'] > .expandable-inner {
+  animation: expand-in 220ms ease-out;
+}
+
+/* Skeleton shimmer for loading rows/cards. */
+@keyframes shimmer {
+  from {
+    background-position: -200px 0;
+  }
+  to {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+.skeleton {
+  border-radius: 0.375rem;
+  background-color: theme('colors.slate.100');
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(226, 232, 240, 0.9) 50%,
+    transparent 100%
+  );
+  background-size: 200px 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* Lightweight spinner (border-based, no extra deps). */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  border: 2px solid theme('colors.slate.300');
+  border-top-color: theme('colors.teal.600');
+  border-radius: 9999px;
+  animation: spin 700ms linear infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/* Print — the patient report (/patients/[id]/report) and any printed   */
+/* page: white background, no animations, app chrome hidden via         */
+/* `print:hidden` utilities on the AppShell elements.                   */
+/* ------------------------------------------------------------------ */
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Respect users who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .expandable > .expandable-inner,
+  .skeleton,
+  .spinner {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+
+  .expandable {
+    transition: none;
+  }
+}

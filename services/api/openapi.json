@@ -1,0 +1,6031 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PhysioMirror API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "description": "Unversioned healthcheck used by container healthchecks (no DB).",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Healthcheck",
+        "description": "Versioned healthcheck endpoint (no database dependency).",
+        "operationId": "healthcheck_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Healthcheck Api V1 Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Register",
+        "description": "Self-register as ``patient``, ``caregiver`` or ``self_user`` (Phase 7,\nD6 self-serve wellness).\n\nClinician/admin accounts are not self-serve \u2014 the schema restricts\n``role`` to ``patient``/``caregiver``/``self_user`` (422 otherwise).\nClinician and admin accounts are provisioned via ``scripts/seed.py`` or\nadmin tooling.",
+        "operationId": "register_api_v1_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Refresh",
+        "description": "Rotate a refresh token: revoke the presented one, issue a new pair.",
+        "operationId": "refresh_api_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "description": "Revoke the presented refresh token (idempotent \u2014 never fails).",
+        "operationId": "logout_api_v1_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "description": "Current user + role-specific profile.",
+        "operationId": "me_api_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients": {
+      "get": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "List Patients",
+        "description": "List patients visible to the caller.\n\n- clinician/caregiver: only patients they are linked to via ``care_links``\n- admin: all patients\n- patient/self_user: 403 (use ``GET /auth/me``)",
+        "operationId": "list_patients_api_v1_patients_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PatientOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Patients Api V1 Patients Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patient_id}": {
+      "get": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Get Patient",
+        "description": "Fetch one patient \u2014 self (patient or self_user, whose account IS the\npatient record), linked clinician/caregiver, or admin.",
+        "operationId": "get_patient_api_v1_patients__patient_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patients/{patient_id}/profile": {
+      "patch": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Patch Patient Profile",
+        "description": "Update a patient's profile \u2014 the patient themself or a linked clinician.\n\nCaregivers are read-only and get 403.",
+        "operationId": "patch_patient_profile_api_v1_patients__patient_id__profile_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientProfilePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patients/{patient_id}/fault-trends": {
+      "get": {
+        "tags": [
+          "patients"
+        ],
+        "summary": "Patient Fault Trends",
+        "description": "Aggregated form-fault trends over the last ``days`` days, grouped by\nexercise + fault key + severity \u2014 the data behind the clinician\ndashboard's fault-trends widget.\n\nThe window is on ``form_event.created_at`` (server ingest time);\n``occurred_at_ms`` is a relative device clock and cannot be windowed.",
+        "operationId": "patient_fault_trends_api_v1_patients__patient_id__fault_trends_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaultTrendsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/care-links": {
+      "get": {
+        "tags": [
+          "care-links"
+        ],
+        "summary": "List Care Links",
+        "description": "List care links. Patients see their own; clinicians/caregivers their\nown links; admins see everything (optionally filtered by patient).",
+        "operationId": "list_care_links_api_v1_care_links_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CareLinkOut"
+                  },
+                  "title": "Response List Care Links Api V1 Care Links Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "care-links"
+        ],
+        "summary": "Create Care Link",
+        "description": "Link a clinician/caregiver to a patient.\n\nAllowed for: the patient themself, clinicians, and admins. Caregivers are\nread-only and cannot create links.",
+        "operationId": "create_care_link_api_v1_care_links_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CareLinkCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareLinkOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/care-links/{link_id}/revoke": {
+      "post": {
+        "tags": [
+          "care-links"
+        ],
+        "summary": "Revoke Care Link",
+        "description": "Revoke a link \u2014 the patient, the linked user themself, or an admin.\n\nUnlike DELETE (which removes the row), revocation is audit-preserving:\nthe row stays with ``revoked_at`` set and immediately stops granting\naccess everywhere ``is_linked``/``linked_patient_ids`` are consulted.\nRevoking an already-revoked link is a no-op that returns the row.",
+        "operationId": "revoke_care_link_api_v1_care_links__link_id__revoke_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "link_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Link Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareLinkOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/care-links/{link_id}": {
+      "delete": {
+        "tags": [
+          "care-links"
+        ],
+        "summary": "Delete Care Link",
+        "description": "Remove a link \u2014 the patient, the linked user themself, or an admin.",
+        "operationId": "delete_care_link_api_v1_care_links__link_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "link_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Link Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exercise-templates": {
+      "get": {
+        "tags": [
+          "exercise-templates"
+        ],
+        "summary": "List Templates",
+        "description": "List exercise templates (any authenticated role). ``self_user``\ncallers get only wellness-safe (``clinical_only=false``) rows.",
+        "operationId": "list_templates_api_v1_exercise_templates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseTemplateOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Templates Api V1 Exercise Templates Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/exercise-templates/{template_id}": {
+      "get": {
+        "tags": [
+          "exercise-templates"
+        ],
+        "summary": "Get Template",
+        "description": "Fetch a template by UUID or by its stable ``key`` (e.g. ``heel_slide``).\nClinical templates 404 for ``self_user`` callers.",
+        "operationId": "get_template_api_v1_exercise_templates__template_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseTemplateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans": {
+      "post": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Create Plan",
+        "description": "Create a plan \u2014 linked clinician/admin for a patient, or a\n``self_user`` for themself (Phase 7 self-serve).",
+        "operationId": "create_plan_api_v1_plans_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "List Plans",
+        "description": "List plans for a patient (defaults to the caller when patient).",
+        "operationId": "list_plans_api_v1_plans_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanOut"
+                  },
+                  "title": "Response List Plans Api V1 Plans Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{plan_id}": {
+      "put": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Update Plan",
+        "description": "Update plan fields and/or replace its items (clinician on linked\npatient, or admin).",
+        "operationId": "update_plan_api_v1_plans__plan_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/active": {
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Get Active Plan",
+        "description": "The patient's currently active plan (self / linked caregiver /\nlinked clinician / admin).",
+        "operationId": "get_active_plan_api_v1_plans_active_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{plan_id}/changes": {
+      "get": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "List Plan Changes",
+        "description": "Audit trail for one plan, newest first.\n\nReadable by the plan's patient, a linked clinician/caregiver, or admin \u2014\nit's audit metadata (who changed what, when), not clinical data, so\ncaregivers are included (unlike raw session recordings).",
+        "operationId": "list_plan_changes_api_v1_plans__plan_id__changes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanChangeOut"
+                  },
+                  "title": "Response List Plan Changes Api V1 Plans  Plan Id  Changes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/plans/{plan_id}/apply-protocol": {
+      "post": {
+        "tags": [
+          "plans"
+        ],
+        "summary": "Apply Protocol",
+        "description": "Replace the plan's items with a protocol template's week-1 items.\n\nClinician (linked to the plan's patient) or admin only \u2014 protocols are\nprescriber content, so patients/caregivers/self-serve users get 403.\n\nThe mutation is recorded as a ``plan_change`` row\n(``change_type='apply_protocol'``). ``client_request_id`` dedupes\nretries: a repeat with the same key returns the already-applied plan.",
+        "operationId": "apply_protocol_api_v1_plans__plan_id__apply_protocol_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Plan Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyProtocolIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/protocol-templates": {
+      "get": {
+        "tags": [
+          "protocol-templates"
+        ],
+        "summary": "List Protocol Templates",
+        "description": "List all protocol templates (clinician/admin only).",
+        "operationId": "list_protocol_templates_api_v1_protocol_templates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProtocolTemplateOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Protocol Templates Api V1 Protocol Templates Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/protocol-templates/{template_id}": {
+      "get": {
+        "tags": [
+          "protocol-templates"
+        ],
+        "summary": "Get Protocol Template",
+        "description": "Fetch a protocol template by UUID or by its stable ``key``\n(e.g. ``tka_standard``).",
+        "operationId": "get_protocol_template_api_v1_protocol_templates__template_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtocolTemplateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Create Session",
+        "description": "Record a session \u2014 patients only, for one of their own plan items.\n\nBody carries the session summary plus nested ``rep_results``; server-side\nalert rules are evaluated on ingest.\n\nIdempotency: ``client_request_id`` (sent by the mobile outbox) is unique;\na retry with an already-stored id returns the original row with 200\ninstead of creating a duplicate.",
+        "operationId": "create_session_api_v1_sessions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "List Sessions",
+        "description": "List sessions, scoped by role and care links.\n\n- patient/self_user: only their own\n- clinician/caregiver: only linked patients' (optionally narrowed by\n  ``patient_id`` \u2014 must be linked)\n- admin: everything",
+        "operationId": "list_sessions_api_v1_sessions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "plan_item_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plan Item Id"
+            }
+          },
+          {
+            "name": "completed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Completed"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionOut"
+                  },
+                  "title": "Response List Sessions Api V1 Sessions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/lookup": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Lookup Session By Client Request Id",
+        "description": "Resolve a ``client_request_id`` to the caller's own session id.\n\nUsed by the mobile client to backfill recordings for sessions synced\nbefore the recording feature existed. Strictly scoped to the\nauthenticated patient \u2014 never resolves another patient's key.",
+        "operationId": "lookup_session_by_client_request_id_api_v1_sessions_lookup_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "client_request_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Client Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionLookupOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Get Session",
+        "description": "Fetch one session (role- + link-scoped).",
+        "operationId": "get_session_api_v1_sessions__session_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/telemetry": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Get Session Telemetry",
+        "description": "Derived telemetry for one session \u2014 the fault events and per-rep\nquality scores uploaded with it (Phase 5 ingest, Phase 6 read).\n\nSame scoping as the session itself (patient / linked clinician /\ncaregiver / admin): unlike raw recordings, derived telemetry carries no\nlandmarks, so caregivers may read it.",
+        "operationId": "get_session_telemetry_api_v1_sessions__session_id__telemetry_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTelemetryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/recording": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Upload Session Recording",
+        "description": "Store one recorded landmark sequence for a session (patient only).\n\nThe body is the mobile ``RecordedSession`` payload (fixture-format JSON +\nmetadata). Checks: body under ``RECORDING_MAX_BYTES`` (413); caller is the\nsession's patient; a granted ``recording_upload`` consent is on file\n(403); ``exerciseId`` matches the session's plan-item exercise and, when\nthe session carries a ``client_request_id``, ``sessionId`` equals it\n(422 \u2014 the mobile keys the recording file to the session upload's\nidempotency key); one recording per session (409 on duplicates).",
+        "operationId": "upload_session_recording_api_v1_sessions__session_id__recording_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRecordingCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionRecordingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Get Session Recording",
+        "description": "Fetch a session's recording \u2014 the patient's own, or a clinician /\nadmin via care link. Caregivers are logistics-only (plan D4): raw\nlandmark sequences are clinical data and are excluded.",
+        "operationId": "get_session_recording_api_v1_sessions__session_id__recording_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionRecordingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/notes": {
+      "post": {
+        "tags": [
+          "session-notes"
+        ],
+        "summary": "Create Session Note",
+        "description": "Annotate a session \u2014 the linked clinician or admin only.\n\nIdempotency: ``client_request_id`` is unique; a retry returns the\noriginal note with 200 instead of creating a duplicate.",
+        "operationId": "create_session_note_api_v1_sessions__session_id__notes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionNoteCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNoteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "session-notes"
+        ],
+        "summary": "List Session Notes",
+        "description": "List a session's notes \u2014 the session's patient, the linked clinician,\nor admin. Caregivers are excluded (403).",
+        "operationId": "list_session_notes_api_v1_sessions__session_id__notes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionNoteOut"
+                  },
+                  "title": "Response List Session Notes Api V1 Sessions  Session Id  Notes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notes/{note_id}": {
+      "delete": {
+        "tags": [
+          "session-notes"
+        ],
+        "summary": "Delete Session Note",
+        "description": "Delete a note \u2014 its author or an admin only.",
+        "operationId": "delete_session_note_api_v1_notes__note_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Note Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/patients/{patient_id}/nudges": {
+      "post": {
+        "tags": [
+          "nudges"
+        ],
+        "summary": "Create Nudge",
+        "description": "Send a nudge to a patient \u2014 the linked clinician or admin only.\n\nIdempotency: ``client_request_id`` is unique; a retry returns the\noriginal nudge with 200 instead of creating a duplicate.",
+        "operationId": "create_nudge_api_v1_patients__patient_id__nudges_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NudgeCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NudgeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nudges": {
+      "get": {
+        "tags": [
+          "nudges"
+        ],
+        "summary": "List Nudges",
+        "description": "The calling patient's nudge inbox \u2014 newest first. Patients only;\ncaregivers and clinicians get 403 (clinicians send, they don't read).",
+        "operationId": "list_nudges_api_v1_nudges_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "unread_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Unread Only"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NudgeOut"
+                  },
+                  "title": "Response List Nudges Api V1 Nudges Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nudges/{nudge_id}/read": {
+      "post": {
+        "tags": [
+          "nudges"
+        ],
+        "summary": "Mark Nudge Read",
+        "description": "Mark one of the caller's own nudges read \u2014 idempotent (re-marking a\nread nudge returns it unchanged). Patients only.",
+        "operationId": "mark_nudge_read_api_v1_nudges__nudge_id__read_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "nudge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Nudge Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NudgeOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pain-entries": {
+      "post": {
+        "tags": [
+          "pain"
+        ],
+        "summary": "Create Pain Entry",
+        "description": "Record a pain score \u2014 patients only (caregivers are read-only).\n\nAlert rules evaluated on write: score >= 8 \u2192 critical ``high_pain``;\n``after - before >= 3`` for the same session \u2192 ``pain_increase``.\n\nIdempotency: ``client_request_id`` (sent by the mobile outbox) is unique;\na retry with an already-stored id returns the original row with 200\ninstead of creating a duplicate.",
+        "operationId": "create_pain_entry_api_v1_pain_entries_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PainEntryCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PainEntryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "pain"
+        ],
+        "summary": "List Pain Entries",
+        "description": "List pain entries, scoped by role and care links.",
+        "operationId": "list_pain_entries_api_v1_pain_entries_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "timing",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PainTiming"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Timing"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PainEntryOut"
+                  },
+                  "title": "Response List Pain Entries Api V1 Pain Entries Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts": {
+      "get": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "List Alerts",
+        "description": "List alerts, scoped by role and care links.",
+        "operationId": "list_alerts_api_v1_alerts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "unacknowledged_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Unacknowledged Only"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlertOut"
+                  },
+                  "title": "Response List Alerts Api V1 Alerts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{alert_id}/acknowledge": {
+      "post": {
+        "tags": [
+          "alerts"
+        ],
+        "summary": "Acknowledge Alert",
+        "description": "Acknowledge an alert \u2014 linked clinician/caregiver (or admin) only.",
+        "operationId": "acknowledge_alert_api_v1_alerts__alert_id__acknowledge_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlertOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/adherence": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Adherence",
+        "description": "% of planned sessions completed in [from, to].\n\nPlanned sessions = for each plan overlapping the range, for each plan\nitem, ``frequency_per_day * overlap_days``. Completed sessions = rows in\n``sessions`` with ``completed = true`` started within the range for those\nplan items. Sessions above plan are still counted toward completion.",
+        "operationId": "adherence_api_v1_analytics_adherence_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdherenceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/rom-trend": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Rom Trend",
+        "description": "Per-session max ``peak_angle`` series for one plan item.",
+        "operationId": "rom_trend_api_v1_analytics_rom_trend_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "plan_item_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Plan Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RomPoint"
+                  },
+                  "title": "Response Rom Trend Api V1 Analytics Rom Trend Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/pain-trend": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "summary": "Pain Trend",
+        "description": "Chronological pain-score series for a patient.",
+        "operationId": "pain_trend_api_v1_analytics_pain_trend_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PainPoint"
+                  },
+                  "title": "Response Pain Trend Api V1 Analytics Pain Trend Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/export": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Export Me",
+        "description": "Full JSON dump of the caller's own data.",
+        "operationId": "export_me_api_v1_me_export_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Export Me Api V1 Me Export Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "delete": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Delete Me",
+        "description": "Hard-delete the caller's account and owned data (see module docstring\nfor cascade choices).",
+        "operationId": "delete_me_api_v1_me_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patient_id}/dosage-requests": {
+      "post": {
+        "tags": [
+          "dosage-requests"
+        ],
+        "summary": "Create Dosage Request",
+        "description": "Queue a dosage change \u2014 LINKED CAREGIVER only (D4).\n\n``plan_item_id`` must belong to a plan of ``{patient_id}``;\n``field_changes`` is validated by the schema (whitelisted keys, bounded\nvalues).",
+        "operationId": "create_dosage_request_api_v1_patients__patient_id__dosage_requests_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DosageRequestCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DosageRequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "dosage-requests"
+        ],
+        "summary": "List Patient Dosage Requests",
+        "description": "A patient's dosage requests, newest first \u2014 the patient themself, a\nlinked clinician/caregiver, or admin.",
+        "operationId": "list_patient_dosage_requests_api_v1_patients__patient_id__dosage_requests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DosageRequestOut"
+                  },
+                  "title": "Response List Patient Dosage Requests Api V1 Patients  Patient Id  Dosage Requests Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dosage-requests": {
+      "get": {
+        "tags": [
+          "dosage-requests"
+        ],
+        "summary": "Clinician Dosage Queue",
+        "description": "The calling clinician's request queue \u2014 requests across all patients\nlinked to them via ``care_links``, newest first. Clinician only.",
+        "operationId": "clinician_dosage_queue_api_v1_dosage_requests_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DosageRequestStatus",
+              "default": "pending"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DosageRequestOut"
+                  },
+                  "title": "Response Clinician Dosage Queue Api V1 Dosage Requests Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dosage-requests/{request_id}/resolve": {
+      "post": {
+        "tags": [
+          "dosage-requests"
+        ],
+        "summary": "Resolve Dosage Request",
+        "description": "Approve or reject a pending request \u2014 clinician linked to the patient.\n\nApprove applies ``field_changes`` onto the plan item (scalars assigned,\n``parameter_overrides`` merged) and writes a ``plan_change`` audit row in\nthe same transaction. Reject flips status only. Re-resolving \u2192 409.",
+        "operationId": "resolve_dosage_request_api_v1_dosage_requests__request_id__resolve_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DosageRequestResolve"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DosageRequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clinician/digest": {
+      "get": {
+        "tags": [
+          "clinician"
+        ],
+        "summary": "Clinician Digest",
+        "description": "Per-patient digest for every patient linked to the calling clinician.\n\nOne row per linked patient (patients with no activity still appear, with\nzeroed counts). ``sessions_last_7d`` counts sessions started in the last\n7 days; ``last_session_at`` is the most recent session overall;\n``mean_quality_last_7d`` averages ``session_rep.quality_score`` over the\nwindow (NULL when the patient has no scored reps);\n``pending_dosage_requests``/``open_alerts`` count pending dosage requests\nand unacknowledged alerts. ``name`` carries the patient's email \u2014 the\nusers table has no separate display-name column.\n\nAggregated with grouped queries \u2014 no per-patient round trips.",
+        "operationId": "clinician_digest_api_v1_clinician_digest_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicianDigestOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/consents": {
+      "get": {
+        "tags": [
+          "consents"
+        ],
+        "summary": "List Consents",
+        "description": "The caller's own consent records.",
+        "operationId": "list_consents_api_v1_consents_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConsentOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Consents Api V1 Consents Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "consents"
+        ],
+        "summary": "Create Consent",
+        "description": "Record a consent decision (append-only history).",
+        "operationId": "create_consent_api_v1_consents_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/check-inactivity": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Check Inactivity",
+        "description": "Run the inactivity alert rule now (also runnable nightly via\n``scripts/check_inactivity.py``).",
+        "operationId": "check_inactivity_api_v1_admin_check_inactivity_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InactivityCheckResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/purge-recordings": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Purge Recordings",
+        "description": "Delete every ``session_recording`` row past its retention deadline\n(``expires_at`` \u2014 DPDP storage limitation). Expired rows already read as\n404; this sweep reclaims the storage.",
+        "operationId": "purge_recordings_api_v1_admin_purge_recordings_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurgeRecordingsResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/internal/maintenance": {
+      "post": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "Run Maintenance",
+        "description": "Nightly sweep: inactivity alerts + expired-recording purge.",
+        "operationId": "run_maintenance_api_v1_internal_maintenance_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/session-summary": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Session Summary",
+        "operationId": "session_summary_api_v1_ai_session_summary_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSessionSummaryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ai/insights": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Insights",
+        "operationId": "insights_api_v1_ai_insights_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "locale",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Language",
+              "default": "en"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Insights Api V1 Ai Insights Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/chat": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Chat",
+        "operationId": "chat_api_v1_ai_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ai/motivation": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Motivation",
+        "operationId": "motivation_api_v1_ai_motivation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiMotivationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Motivation Api V1 Ai Motivation Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ai/clinician-brief": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Clinician Brief",
+        "operationId": "clinician_brief_api_v1_ai_clinician_brief_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiClinicianBriefRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdherenceOut": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "from_date": {
+            "type": "string",
+            "format": "date",
+            "title": "From Date"
+          },
+          "to_date": {
+            "type": "string",
+            "format": "date",
+            "title": "To Date"
+          },
+          "planned_sessions": {
+            "type": "integer",
+            "title": "Planned Sessions"
+          },
+          "completed_sessions": {
+            "type": "integer",
+            "title": "Completed Sessions"
+          },
+          "adherence_pct": {
+            "type": "number",
+            "title": "Adherence Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "from_date",
+          "to_date",
+          "planned_sessions",
+          "completed_sessions",
+          "adherence_pct"
+        ],
+        "title": "AdherenceOut"
+      },
+      "AiChatMessage": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "AiChatMessage",
+        "description": "One chat turn. The route keeps only the last 12 messages (mirrors the\nworker), so the list itself is unbounded here."
+      },
+      "AiChatRequest": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/AiChatMessage"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "title": "AiChatRequest"
+      },
+      "AiClinicianBriefRequest": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id"
+        ],
+        "title": "AiClinicianBriefRequest"
+      },
+      "AiMotivationRequest": {
+        "properties": {
+          "locale": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "title": "AiMotivationRequest"
+      },
+      "AiSessionSummaryRequest": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id"
+        ],
+        "title": "AiSessionSummaryRequest"
+      },
+      "AlertOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AlertType"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AlertSeverity"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "acknowledged_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged By"
+          },
+          "acknowledged_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acknowledged At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "type",
+          "severity",
+          "payload",
+          "acknowledged_by",
+          "acknowledged_at",
+          "created_at"
+        ],
+        "title": "AlertOut"
+      },
+      "AlertSeverity": {
+        "type": "string",
+        "enum": [
+          "info",
+          "warning",
+          "critical"
+        ],
+        "title": "AlertSeverity"
+      },
+      "AlertType": {
+        "type": "string",
+        "enum": [
+          "pain_increase",
+          "high_pain",
+          "safety_violations",
+          "inactivity"
+        ],
+        "title": "AlertType"
+      },
+      "ApplyProtocolIn": {
+        "properties": {
+          "protocol_template_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Protocol Template Id"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "client_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "protocol_template_id"
+        ],
+        "title": "ApplyProtocolIn",
+        "description": "Body for ``POST /plans/{plan_id}/apply-protocol``.\n\n``protocol_template_id`` accepts the template's UUID or its stable\n``key`` (e.g. ``tka_standard``). ``client_request_id`` dedupes retries \u2014\na repeat returns the already-applied plan."
+      },
+      "CareLinkCreate": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "linked_user_email": {
+            "type": "string",
+            "title": "Linked User Email"
+          },
+          "relationship": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Relationship"
+          },
+          "role": {
+            "$ref": "#/components/schemas/CareLinkRole"
+          },
+          "permissions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "minLength": 1
+                },
+                "type": "array",
+                "maxItems": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Permissions"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "linked_user_email",
+          "relationship",
+          "role"
+        ],
+        "title": "CareLinkCreate"
+      },
+      "CareLinkOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "linked_user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Linked User Id"
+          },
+          "relationship": {
+            "type": "string",
+            "title": "Relationship"
+          },
+          "role": {
+            "$ref": "#/components/schemas/CareLinkRole"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Permissions"
+          },
+          "granted_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Granted By"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "linked_user_id",
+          "relationship",
+          "role",
+          "permissions",
+          "granted_by",
+          "expires_at",
+          "revoked_at",
+          "created_at"
+        ],
+        "title": "CareLinkOut"
+      },
+      "CareLinkRole": {
+        "type": "string",
+        "enum": [
+          "clinician",
+          "caregiver"
+        ],
+        "title": "CareLinkRole",
+        "description": "Role a linked user plays toward a patient."
+      },
+      "ClinicianDigestOut": {
+        "properties": {
+          "patients": {
+            "items": {
+              "$ref": "#/components/schemas/ClinicianDigestPatient"
+            },
+            "type": "array",
+            "title": "Patients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patients"
+        ],
+        "title": "ClinicianDigestOut"
+      },
+      "ClinicianDigestPatient": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "sessions_last_7d": {
+            "type": "integer",
+            "title": "Sessions Last 7D"
+          },
+          "mean_quality_last_7d": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Quality Last 7D"
+          },
+          "pending_dosage_requests": {
+            "type": "integer",
+            "title": "Pending Dosage Requests"
+          },
+          "open_alerts": {
+            "type": "integer",
+            "title": "Open Alerts"
+          },
+          "last_session_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Session At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "name",
+          "sessions_last_7d",
+          "mean_quality_last_7d",
+          "pending_dosage_requests",
+          "open_alerts",
+          "last_session_at"
+        ],
+        "title": "ClinicianDigestPatient",
+        "description": "One linked patient's row in the clinician digest."
+      },
+      "ClinicianProfileOut": {
+        "properties": {
+          "registration_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Number"
+          },
+          "specialty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialty"
+          },
+          "organization": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization"
+          }
+        },
+        "type": "object",
+        "required": [
+          "registration_number",
+          "specialty",
+          "organization"
+        ],
+        "title": "ClinicianProfileOut"
+      },
+      "ConsentCreate": {
+        "properties": {
+          "consent_type": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Consent Type"
+          },
+          "granted": {
+            "type": "boolean",
+            "title": "Granted"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "consent_type",
+          "granted",
+          "version"
+        ],
+        "title": "ConsentCreate"
+      },
+      "ConsentOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "consent_type": {
+            "type": "string",
+            "title": "Consent Type"
+          },
+          "granted": {
+            "type": "boolean",
+            "title": "Granted"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "consent_type",
+          "granted",
+          "version",
+          "timestamp"
+        ],
+        "title": "ConsentOut"
+      },
+      "DosageRequestCreate": {
+        "properties": {
+          "plan_item_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plan Item Id"
+          },
+          "field_changes": {
+            "additionalProperties": true,
+            "type": "object",
+            "minProperties": 1,
+            "title": "Field Changes"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "client_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan_item_id",
+          "field_changes"
+        ],
+        "title": "DosageRequestCreate",
+        "description": "Caregiver dosage-change request. ``field_changes`` is a non-empty dict\nwhose keys must be whitelisted plan-item fields; scalar dosage values are\nbounded and ``parameter_overrides`` is a bounded JSON object merged into\nthe item's existing overrides on approval."
+      },
+      "DosageRequestOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "plan_item_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plan Item Id"
+          },
+          "requested_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested By"
+          },
+          "field_changes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Field Changes"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DosageRequestStatus"
+          },
+          "resolved_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved By"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "client_request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "plan_item_id",
+          "requested_by",
+          "field_changes",
+          "note",
+          "status",
+          "resolved_by",
+          "resolved_at",
+          "created_at"
+        ],
+        "title": "DosageRequestOut"
+      },
+      "DosageRequestResolve": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Action"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "DosageRequestResolve",
+        "description": "Clinician resolution of a pending request."
+      },
+      "DosageRequestStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected"
+        ],
+        "title": "DosageRequestStatus",
+        "description": "Lifecycle of a caregiver dosage-change request (Phase 7, plan D4)."
+      },
+      "ExerciseTemplateOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "definition": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Definition"
+          },
+          "clinical_only": {
+            "type": "boolean",
+            "title": "Clinical Only"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "version",
+          "definition",
+          "clinical_only"
+        ],
+        "title": "ExerciseTemplateOut"
+      },
+      "FaultTrendItem": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "fault_key": {
+            "type": "string",
+            "title": "Fault Key"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AlertSeverity"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "sessions_affected": {
+            "type": "integer",
+            "title": "Sessions Affected"
+          },
+          "last_occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Occurred At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "fault_key",
+          "severity",
+          "count",
+          "sessions_affected",
+          "last_occurred_at"
+        ],
+        "title": "FaultTrendItem",
+        "description": "One aggregated form-fault group for the fault-trends endpoint."
+      },
+      "FaultTrendsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FaultTrendItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "FaultTrendsOut"
+      },
+      "FormEventIn": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Exercise Id"
+          },
+          "fault_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Fault Key"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AlertSeverity"
+          },
+          "joint_or_landmark": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joint Or Landmark"
+          },
+          "rep_index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rep Index"
+          },
+          "occurred_at_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Occurred At Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "fault_key",
+          "severity",
+          "occurred_at_ms"
+        ],
+        "title": "FormEventIn",
+        "description": "One derived fault/cue event from the on-device constraint engine\n(``FaultEvent``/``CueDecision``) \u2014 keys and timestamps only, never raw\nlandmarks. ``fault_key`` carries the constraint/cue key."
+      },
+      "FormEventOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "fault_key": {
+            "type": "string",
+            "title": "Fault Key"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AlertSeverity"
+          },
+          "joint_or_landmark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joint Or Landmark"
+          },
+          "rep_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rep Index"
+          },
+          "occurred_at_ms": {
+            "type": "integer",
+            "title": "Occurred At Ms"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "exercise_id",
+          "fault_key",
+          "severity",
+          "joint_or_landmark",
+          "rep_index",
+          "occurred_at_ms",
+          "created_at"
+        ],
+        "title": "FormEventOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InactivityCheckResult": {
+        "properties": {
+          "patients_checked": {
+            "type": "integer",
+            "title": "Patients Checked"
+          },
+          "alerts_created": {
+            "type": "integer",
+            "title": "Alerts Created"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patients_checked",
+          "alerts_created"
+        ],
+        "title": "InactivityCheckResult"
+      },
+      "Language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "hi",
+          "mr"
+        ],
+        "title": "Language",
+        "description": "Preferred UI language."
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginRequest"
+      },
+      "LogoutRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "LogoutRequest"
+      },
+      "MaintenanceResult": {
+        "properties": {
+          "patients_checked": {
+            "type": "integer",
+            "title": "Patients Checked"
+          },
+          "inactivity_alerts_created": {
+            "type": "integer",
+            "title": "Inactivity Alerts Created"
+          },
+          "recordings_purged": {
+            "type": "integer",
+            "title": "Recordings Purged"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patients_checked",
+          "inactivity_alerts_created",
+          "recordings_purged"
+        ],
+        "title": "MaintenanceResult"
+      },
+      "MeOut": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          },
+          "patient_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PatientProfileOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clinician_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClinicianProfileOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "user"
+        ],
+        "title": "MeOut"
+      },
+      "NudgeCreate": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "encouragement",
+              "check_in",
+              "form_tip"
+            ],
+            "title": "Kind"
+          },
+          "client_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body",
+          "kind"
+        ],
+        "title": "NudgeCreate"
+      },
+      "NudgeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "body",
+          "kind",
+          "author_name",
+          "read_at",
+          "created_at"
+        ],
+        "title": "NudgeOut",
+        "description": "``author_name`` carries the author's email (no display-name column on\nusers); NULL once the author account is deleted."
+      },
+      "PainEntryCreate": {
+        "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "timing": {
+            "$ref": "#/components/schemas/PainTiming"
+          },
+          "score": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "client_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "timing",
+          "score"
+        ],
+        "title": "PainEntryCreate"
+      },
+      "PainEntryOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "timing": {
+            "$ref": "#/components/schemas/PainTiming"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "session_id",
+          "timing",
+          "score",
+          "note",
+          "location",
+          "created_at"
+        ],
+        "title": "PainEntryOut"
+      },
+      "PainPoint": {
+        "properties": {
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "timing": {
+            "$ref": "#/components/schemas/PainTiming"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recorded_at",
+          "session_id",
+          "timing",
+          "score"
+        ],
+        "title": "PainPoint"
+      },
+      "PainTiming": {
+        "type": "string",
+        "enum": [
+          "before",
+          "after",
+          "adhoc"
+        ],
+        "title": "PainTiming"
+      },
+      "PatientOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "preferred_language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PatientProfileOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "phone",
+          "preferred_language",
+          "created_at",
+          "profile"
+        ],
+        "title": "PatientOut"
+      },
+      "PatientProfileOut": {
+        "properties": {
+          "surgery_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surgery Type"
+          },
+          "surgery_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surgery Date"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "surgery_type",
+          "surgery_date",
+          "notes"
+        ],
+        "title": "PatientProfileOut"
+      },
+      "PatientProfilePatch": {
+        "properties": {
+          "surgery_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surgery Type"
+          },
+          "surgery_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surgery Date"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "title": "PatientProfilePatch"
+      },
+      "PlanChangeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_role": {
+            "type": "string",
+            "title": "Actor Role"
+          },
+          "change_type": {
+            "type": "string",
+            "title": "Change Type"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "actor_id",
+          "actor_role",
+          "change_type",
+          "payload",
+          "created_at"
+        ],
+        "title": "PlanChangeOut",
+        "description": "One ``plan_change`` audit row \u2014 written by the plan create/update\nendpoints, readable by the plan's patient + linked users."
+      },
+      "PlanCreate": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PlanStatus",
+            "default": "draft"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItemIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "start_date",
+          "items"
+        ],
+        "title": "PlanCreate"
+      },
+      "PlanItemIn": {
+        "properties": {
+          "exercise_template_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Template Id"
+          },
+          "side": {
+            "$ref": "#/components/schemas/Side",
+            "default": "both"
+          },
+          "sets": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Sets"
+          },
+          "reps": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Reps"
+          },
+          "hold_seconds": {
+            "type": "number",
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Hold Seconds",
+            "default": 0
+          },
+          "frequency_per_day": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Frequency Per Day",
+            "default": 1
+          },
+          "parameter_overrides": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parameter Overrides"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_template_id",
+          "sets",
+          "reps"
+        ],
+        "title": "PlanItemIn"
+      },
+      "PlanItemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "plan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plan Id"
+          },
+          "exercise_template_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Template Id"
+          },
+          "side": {
+            "$ref": "#/components/schemas/Side"
+          },
+          "sets": {
+            "type": "integer",
+            "title": "Sets"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
+          },
+          "hold_seconds": {
+            "type": "number",
+            "title": "Hold Seconds"
+          },
+          "frequency_per_day": {
+            "type": "integer",
+            "title": "Frequency Per Day"
+          },
+          "parameter_overrides": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parameter Overrides"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "plan_id",
+          "exercise_template_id",
+          "side",
+          "sets",
+          "reps",
+          "hold_seconds",
+          "frequency_per_day",
+          "parameter_overrides"
+        ],
+        "title": "PlanItemOut"
+      },
+      "PlanOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "clinician_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinician Id"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PlanStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItemOut"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "clinician_id",
+          "start_date",
+          "end_date",
+          "status",
+          "created_at"
+        ],
+        "title": "PlanOut"
+      },
+      "PlanStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "active",
+          "completed",
+          "cancelled"
+        ],
+        "title": "PlanStatus"
+      },
+      "PlanUpdate": {
+        "properties": {
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PlanItemIn"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "title": "PlanUpdate"
+      },
+      "PoseFrameIn": {
+        "properties": {
+          "landmarks": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Landmarks"
+          },
+          "timestampMs": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Timestampms"
+          },
+          "imageSize": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagesize"
+          }
+        },
+        "type": "object",
+        "required": [
+          "landmarks",
+          "timestampMs"
+        ],
+        "title": "PoseFrameIn",
+        "description": "One recorded pose frame (the engine's ``PoseFrame``). Landmarks stay an\nopaque list \u2014 the server stores, never interprets, them."
+      },
+      "ProtocolTemplateOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "indication": {
+            "type": "string",
+            "title": "Indication"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/ProtocolWeek"
+            },
+            "type": "array",
+            "title": "Weeks"
+          },
+          "clinician_reviewed": {
+            "type": "boolean",
+            "title": "Clinician Reviewed"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "key",
+          "indication",
+          "name",
+          "weeks",
+          "clinician_reviewed",
+          "created_at"
+        ],
+        "title": "ProtocolTemplateOut"
+      },
+      "ProtocolWeek": {
+        "properties": {
+          "week": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Week"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProtocolWeekItem"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week",
+          "items"
+        ],
+        "title": "ProtocolWeek"
+      },
+      "ProtocolWeekItem": {
+        "properties": {
+          "exercise_template_key": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Exercise Template Key"
+          },
+          "sets": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Sets"
+          },
+          "reps": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Reps"
+          },
+          "hold_seconds": {
+            "type": "number",
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Hold Seconds",
+            "default": 0
+          },
+          "frequency_per_day": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Frequency Per Day",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_template_key",
+          "sets",
+          "reps"
+        ],
+        "title": "ProtocolWeekItem",
+        "description": "One prescribed exercise inside a protocol week. ``exercise_template_key``\nresolves against ``exercise_templates.key`` at apply time."
+      },
+      "PurgeRecordingsResult": {
+        "properties": {
+          "recordings_purged": {
+            "type": "integer",
+            "title": "Recordings Purged"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recordings_purged"
+        ],
+        "title": "PurgeRecordingsResult",
+        "description": "Result of ``POST /admin/purge-recordings``."
+      },
+      "RefreshRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest"
+      },
+      "RegisterRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 32
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "patient",
+              "caregiver",
+              "self_user"
+            ],
+            "title": "Role",
+            "default": "patient"
+          },
+          "preferred_language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "RegisterRequest",
+        "description": "Self-registration. ``patient``, ``caregiver`` and ``self_user``\n(Phase 7, D6 self-serve wellness) may self-register; clinician/admin\naccounts are provisioned by seeding/admin tooling."
+      },
+      "RepRangeIn": {
+        "properties": {
+          "repIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Repindex"
+          },
+          "startIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Startindex"
+          },
+          "endIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Endindex"
+          }
+        },
+        "type": "object",
+        "required": [
+          "repIndex",
+          "startIndex",
+          "endIndex"
+        ],
+        "title": "RepRangeIn",
+        "description": "Frame-index range covering one completed rep (inclusive both ends)."
+      },
+      "RepResultIn": {
+        "properties": {
+          "rep_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rep Index"
+          },
+          "peak_angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Angle"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid",
+            "default": true
+          },
+          "violations": {
+            "items": {},
+            "type": "array",
+            "title": "Violations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rep_index"
+        ],
+        "title": "RepResultIn"
+      },
+      "RepResultOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "rep_index": {
+            "type": "integer",
+            "title": "Rep Index"
+          },
+          "peak_angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Angle"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "violations": {
+            "items": {},
+            "type": "array",
+            "title": "Violations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rep_index",
+          "peak_angle",
+          "valid",
+          "violations"
+        ],
+        "title": "RepResultOut"
+      },
+      "RomPoint": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          },
+          "max_peak_angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Peak Angle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "recorded_at",
+          "max_peak_angle"
+        ],
+        "title": "RomPoint"
+      },
+      "SessionCreate": {
+        "properties": {
+          "plan_item_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plan Item Id"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed",
+            "default": false
+          },
+          "summary": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Summary"
+          },
+          "app_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "model_variant": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Variant"
+          },
+          "rep_results": {
+            "items": {
+              "$ref": "#/components/schemas/RepResultIn"
+            },
+            "type": "array",
+            "title": "Rep Results"
+          },
+          "faults": {
+            "items": {
+              "$ref": "#/components/schemas/FormEventIn"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Faults"
+          },
+          "rep_scores": {
+            "items": {
+              "$ref": "#/components/schemas/SessionRepIn"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Rep Scores"
+          },
+          "client_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan_item_id",
+          "started_at"
+        ],
+        "title": "SessionCreate"
+      },
+      "SessionLookupOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "SessionLookupOut",
+        "description": "Result of ``GET /sessions/lookup`` \u2014 the session id owning a\n``client_request_id`` (mobile recording backfill)."
+      },
+      "SessionNoteCreate": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "client_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "SessionNoteCreate"
+      },
+      "SessionNoteOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "author_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Id"
+          },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "author_id",
+          "author_name",
+          "body",
+          "created_at"
+        ],
+        "title": "SessionNoteOut",
+        "description": "``author_name`` carries the author's email \u2014 the users table has no\ndisplay-name column; NULL once the author account is deleted."
+      },
+      "SessionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "plan_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Item Id"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          },
+          "summary": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Summary"
+          },
+          "app_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "model_variant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Variant"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "rep_results": {
+            "items": {
+              "$ref": "#/components/schemas/RepResultOut"
+            },
+            "type": "array",
+            "title": "Rep Results",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "plan_item_id",
+          "started_at",
+          "ended_at",
+          "completed",
+          "summary",
+          "app_version",
+          "model_variant",
+          "created_at"
+        ],
+        "title": "SessionOut"
+      },
+      "SessionRecordingCreate": {
+        "properties": {
+          "exerciseId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Exerciseid"
+          },
+          "scenario": {
+            "type": "string",
+            "const": "recorded",
+            "title": "Scenario"
+          },
+          "fps": {
+            "type": "number",
+            "maximum": 120.0,
+            "minimum": 0.0,
+            "title": "Fps"
+          },
+          "expected": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Expected"
+          },
+          "sessionId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Sessionid"
+          },
+          "recordedAtMs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Recordedatms"
+          },
+          "uploadable": {
+            "type": "boolean",
+            "title": "Uploadable"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          },
+          "repRanges": {
+            "items": {
+              "$ref": "#/components/schemas/RepRangeIn"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Repranges"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/PoseFrameIn"
+            },
+            "type": "array",
+            "maxItems": 12000,
+            "minItems": 1,
+            "title": "Frames"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exerciseId",
+          "scenario",
+          "fps",
+          "sessionId",
+          "recordedAtMs",
+          "uploadable",
+          "truncated",
+          "repRanges",
+          "frames"
+        ],
+        "title": "SessionRecordingCreate",
+        "description": "``RecordedSession`` upload body (fixture-format JSON + metadata).\n\n``session_id`` (JSON ``sessionId``) is the session upload's\n``client_request_id`` \u2014 the mobile keys the recording file to it."
+      },
+      "SessionRecordingOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Patient Id"
+          },
+          "exercise_id": {
+            "type": "string",
+            "title": "Exercise Id"
+          },
+          "frame_count": {
+            "type": "integer",
+            "title": "Frame Count"
+          },
+          "fps": {
+            "type": "number",
+            "title": "Fps"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          },
+          "uploadable_at_submit": {
+            "type": "boolean",
+            "title": "Uploadable At Submit"
+          },
+          "rep_ranges": {
+            "items": {},
+            "type": "array",
+            "title": "Rep Ranges"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "session_id",
+          "patient_id",
+          "exercise_id",
+          "frame_count",
+          "fps",
+          "truncated",
+          "uploadable_at_submit",
+          "rep_ranges",
+          "payload",
+          "expires_at",
+          "created_at"
+        ],
+        "title": "SessionRecordingOut"
+      },
+      "SessionRepIn": {
+        "properties": {
+          "rep_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rep Index"
+          },
+          "counted": {
+            "type": "boolean",
+            "title": "Counted",
+            "default": true
+          },
+          "quality_score": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Quality Score"
+          },
+          "fault_codes": {
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Fault Codes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rep_index",
+          "quality_score"
+        ],
+        "title": "SessionRepIn",
+        "description": "Per-rep quality score derived on-device (the engine's ``RepScore``)."
+      },
+      "SessionRepOut": {
+        "properties": {
+          "rep_index": {
+            "type": "integer",
+            "title": "Rep Index"
+          },
+          "counted": {
+            "type": "boolean",
+            "title": "Counted"
+          },
+          "quality_score": {
+            "type": "number",
+            "title": "Quality Score"
+          },
+          "fault_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fault Codes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rep_index",
+          "counted",
+          "quality_score",
+          "fault_codes"
+        ],
+        "title": "SessionRepOut"
+      },
+      "SessionTelemetryOut": {
+        "properties": {
+          "faults": {
+            "items": {
+              "$ref": "#/components/schemas/FormEventOut"
+            },
+            "type": "array",
+            "title": "Faults"
+          },
+          "rep_scores": {
+            "items": {
+              "$ref": "#/components/schemas/SessionRepOut"
+            },
+            "type": "array",
+            "title": "Rep Scores"
+          }
+        },
+        "type": "object",
+        "required": [
+          "faults",
+          "rep_scores"
+        ],
+        "title": "SessionTelemetryOut"
+      },
+      "Side": {
+        "type": "string",
+        "enum": [
+          "left",
+          "right",
+          "both"
+        ],
+        "title": "Side"
+      },
+      "TokenPair": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "bearer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token"
+        ],
+        "title": "TokenPair"
+      },
+      "UserOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "preferred_language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "phone",
+          "role",
+          "preferred_language",
+          "created_at"
+        ],
+        "title": "UserOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "@physiomirror/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "PhysioMirror FastAPI backend — deployed as a Cloudflare Container fronted by a routing Worker (see worker/ and wrangler.jsonc). Python app code lives in app/.",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "^0.3.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260917.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.93.1"
+  }
+}

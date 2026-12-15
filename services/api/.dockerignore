@@ -1,0 +1,23 @@
+# Python local state — never ship into the image
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.env
+.env.*
+tests/
+
+# Worker-side deploy files — wrangler builds these, not docker
+node_modules/
+worker/
+wrangler.jsonc
+package.json
+tsconfig.json
+worker-configuration.d.ts
+
+# Docker metadata isn't needed inside the image
+Dockerfile
+.dockerignore
+docker-compose*.yml

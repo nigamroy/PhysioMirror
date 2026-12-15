@@ -1,0 +1,773 @@
+{
+  "app": {
+    "name": "PhysioMirror",
+    "tagline": "On-device pose coaching for physiotherapy",
+    "disclaimer": "Research prototype — not a certified medical device."
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Retry",
+    "error": "Something went wrong. Please try again.",
+    "empty": "Nothing here yet.",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "back": "Back",
+    "settings": "Settings",
+    "skip": "Skip"
+  },
+  "consent": {
+    "title": "Before you start",
+    "intro": "PhysioMirror is a research prototype. It guides your physiotherapy exercises using on-device body tracking. It is not a certified medical device and does not replace your clinician's advice.",
+    "collectTitle": "What the app collects",
+    "pointMetrics": "Joint angles, rep counts and hold times — computed on your device.",
+    "pointNoVideo": "No video or photos ever leave your phone.",
+    "pointSharing": "Exercise summaries are shared with your linked care team.",
+    "agree": "I understand and agree",
+    "accept": "Accept and continue",
+    "required": "Please tick the box above to continue."
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "phone": "Phone (optional)",
+    "loginTitle": "Sign in",
+    "loginSubmit": "Sign in",
+    "loginFailed": "Sign-in failed. Check your details and try again.",
+    "noAccount": "New here? Create an account",
+    "registerTitle": "Create account",
+    "registerSubmit": "Create account",
+    "registerFailed": "Could not create the account. Try a different email.",
+    "haveAccount": "Already have an account? Sign in",
+    "roleLabel": "I am a…",
+    "rolePatient": "Patient",
+    "roleCaregiver": "Caregiver",
+    "roleSelfUser": "Personal wellness",
+    "signingIn": "Signing in…",
+    "clinicianNoticeTitle": "Clinician account",
+    "clinicianNoticeBody": "The PhysioMirror mobile app is for patients and caregivers. Please use the web dashboard for clinician tools.",
+    "signOut": "Sign out"
+  },
+  "home": {
+    "title": "Today's exercises",
+    "planWindow": "Plan: {{start}} → {{end}}",
+    "planWindowOpen": "Plan started {{start}}",
+    "noPlan": "No active plan yet. Your clinician will assign one.",
+    "noPlanSelf": "No plan yet — add exercises from the library.",
+    "greeting": "Signed in as {{email}}"
+  },
+  "plan": {
+    "setsReps": "{{sets}} sets × {{reps}} reps",
+    "hold": "{{seconds}}s hold",
+    "perDay": "{{count}}× per day",
+    "detailTitle": "Exercise details",
+    "overridesTitle": "Clinician adjustments",
+    "noOverrides": "Standard parameters",
+    "start": "Start exercise",
+    "notFound": "Exercise not found in your plan.",
+    "frequency": "Frequency",
+    "sideLabel": "Side",
+    "sets": "Sets",
+    "reps": "Reps",
+    "holdSeconds": "Hold",
+    "secondsUnit": "s"
+  },
+  "side": {
+    "left": "Left",
+    "right": "Right",
+    "both": "Both sides"
+  },
+  "exercise": {
+    "seated_knee_extension": "Seated Knee Extension",
+    "heel_slide": "Heel Slide",
+    "straight_leg_raise": "Straight Leg Raise",
+    "mini_squat": "Mini Squat",
+    "seatedKneeExtension": "Seated Knee Extension",
+    "heelSlide": "Heel Slide",
+    "straightLegRaise": "Straight Leg Raise",
+    "miniSquat": "Mini Squat",
+    "glute_bridge": "Glute Bridge",
+    "glute_bridge.description": "Lie on your back with knees bent and lift your hips toward the ceiling.",
+    "side_lying_hip_abduction": "Side-Lying Hip Abduction",
+    "side_lying_hip_abduction.description": "Lie on your side and lift the top leg straight up, then lower slowly.",
+    "standing_hip_flexion": "Standing Hip Flexion",
+    "standing_hip_flexion.description": "Stand tall and lift one knee toward your chest, then lower slowly.",
+    "wall_squat": "Wall Squat",
+    "wall_squat.description": "Lean against a wall and slide down into a shallow squat, then rise.",
+    "calf_raise": "Calf Raise",
+    "calf_raise.description": "Stand tall, rise up on your toes, then lower slowly.",
+    "shoulder_external_rotation": "Shoulder External Rotation",
+    "shoulder_external_rotation.description": "Keep your elbow tucked at your side and rotate your forearm outward.",
+    "quad_sets": "Quad Sets",
+    "quad_sets.description": "Lie on your back and press the back of your knee down by tightening your thigh.",
+    "quad_sets.cue.setup": "Lie on your back with your legs straight out.",
+    "quad_sets.cue.work": "Tighten your thigh — press the back of the knee down.",
+    "quad_sets.cue.rest": "Relax your leg completely.",
+    "ankle_pumps": "Ankle Pumps",
+    "ankle_pumps.description": "Lie back and gently move your feet up and down, like pressing a pedal.",
+    "ankle_pumps.cue.setup": "Lie on your back with your legs relaxed.",
+    "ankle_pumps.cue.work": "Point your toes down, then pull them up toward you.",
+    "ankle_pumps.cue.rest": "Let your feet rest.",
+    "glute_sets": "Glute Sets",
+    "glute_sets.description": "Lie on your back, squeeze your buttocks together, hold, then relax.",
+    "glute_sets.cue.setup": "Lie on your back with your knees bent.",
+    "glute_sets.cue.work": "Squeeze your buttocks together and hold.",
+    "glute_sets.cue.rest": "Relax — let go of the squeeze.",
+    "seated_knee_extension.description": "Sit tall and straighten one knee, then lower the foot slowly.",
+    "heel_slide.description": "Lie on your back and slide one heel toward your bottom, then back.",
+    "straight_leg_raise.description": "Lie on your back and lift one straight leg, then lower it slowly.",
+    "mini_squat.description": "Stand tall and bend your knees a little, as if sitting on a tall stool.",
+    "placeholderTitle": "Camera guidance coming soon",
+    "placeholderBody": "The guided camera view for this exercise arrives in the next phase. Landmark metrics are measured on-device only — no video leaves your phone.",
+    "goBack": "Back to plan",
+    "positioningTitle": "Position yourself",
+    "cameraPermission": "Camera access is needed to track your exercise. The video never leaves your phone.",
+    "grantPermission": "Allow camera",
+    "noCameraDevice": "No camera found on this device.",
+    "modelMissing": "Live tracking isn't available (pose model not installed). Ask for help or use the developer menu's replay mode.",
+    "replayBadge": "REPLAY · {{scenario}}",
+    "angleLabel": "Angle",
+    "repsLabel": "Reps",
+    "holdLabel": "Hold",
+    "endSession": "End session",
+    "doneTitle": "Session complete",
+    "doneReps": "{{completed}} of {{target}} reps",
+    "donePeak": "Best angle: {{angle}}°",
+    "doneAborted": "Ended before the rep target.",
+    "uploading": "Saving session…",
+    "uploaded": "Session saved.",
+    "uploadPending": "Session saved on this phone — it will sync when you're back online.",
+    "uploadFailed": "Couldn't save the session — it stays on this phone for now.",
+    "doneTimeInRange": "Time in range: {{seconds}}s",
+    "doneViolations": "Form corrections: {{count}}",
+    "painSummary": "Pain: {{before}} before · {{after}} after",
+    "unknownExercise": "Unknown exercise.",
+    "startCoaching": "Go!",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pausedTitle": "Paused",
+    "pausedBody": "Tracking is stopped. Resume when you are ready.",
+    "holdBlocked": "Fix form",
+    "doneFormNotes": "Form notes recorded: {{count}}",
+    "intervalsLabel": "Intervals",
+    "doneIntervals": "{{completed}} of {{target}} intervals"
+  },
+  "feedback": {
+    "safety": {
+      "angle_below_min": "Stop — don't go that far. Come back up slowly.",
+      "angle_above_max": "Stop — that's beyond your safe range. Ease back slowly.",
+      "speed_exceeded": "Slow down — move with control."
+    },
+    "form": {
+      "keep_straight": "Keep your supporting joint still — don't lean or bend.",
+      "tracking_lost": "I can't see you — step back into the frame.",
+      "rep_incomplete": "That rep didn't count — go all the way to the target.",
+      "elbow_tucked": "Keep your elbow tucked in at your side.",
+      "keep_foot_straight": "Keep your foot pointing straight ahead.",
+      "knees_past_toes": "Don't let your knees push past your toes.",
+      "level_pelvis": "Keep your hips level — don't let one side drop.",
+      "lower_hips": "Lower your hips a little more.",
+      "push_evenly": "Push evenly through both feet.",
+      "stack_hips": "Keep your hips stacked — don't roll backward.",
+      "stay_centered": "Stay centred — don't lean to one side.",
+      "stay_upright": "Stay tall — don't lean forward."
+    },
+    "progress": {
+      "rep_count": "Rep {{count}}"
+    },
+    "encouragement": {
+      "halfway": "Halfway there — keep going!",
+      "goal_reached": "Great work — target reached!"
+    }
+  },
+  "positioning": {
+    "show_full_body": "Show your full body in the frame",
+    "move_back": "Move a little further from the camera",
+    "step_closer": "Step closer to the camera",
+    "turn_sideways": "Turn sideways to the camera",
+    "face_camera": "Face the camera",
+    "level_shoulders": "Level your shoulders",
+    "hold_still": "Hold still…",
+    "ready": "Ready!"
+  },
+  "voice": {
+    "repCount": "{{count}}"
+  },
+  "tracking": {
+    "lostTitle": "Can't see you clearly",
+    "lostBody": "Adjust your position or lighting — coaching will continue when you're back in view.",
+    "viewMismatchTitle": "Camera angle is off",
+    "grace": "Signal weak — hold still"
+  },
+  "escalation": {
+    "title": "Let's take a breath",
+    "body": "That's a few corrections in a row — pause to watch the exercise demo, or keep going when you're ready.",
+    "pause": "Pause session",
+    "continue": "Keep going"
+  },
+  "guided": {
+    "work": "Squeeze — hold",
+    "rest": "Rest",
+    "hold": "Hold",
+    "interval": "Interval {{current}} of {{total}}"
+  },
+  "dev": {
+    "title": "Developer menu",
+    "replayTitle": "Fixture replay",
+    "replayBody": "Run a recorded landmark fixture through the coaching pipeline — no camera needed.",
+    "exerciseLabel": "Exercise",
+    "scenarioLabel": "Scenario",
+    "startReplay": "Start replay",
+    "liveMode": "Live camera mode",
+    "replayMode": "Replay mode",
+    "toolsLabel": "Measurement tools",
+    "noiseFloor": "Noise floor",
+    "recordingsLabel": "Session recordings",
+    "recordingsEmpty": "No recorded sessions yet — finish a live exercise session.",
+    "recordingShare": "Export",
+    "recordingShareTitle": "Session recording",
+    "recordingSize": "{{kb}} KB",
+    "recordingUploadConsent": "Allow recording upload for clinician replay",
+    "recordingFileGone": "file removed",
+    "recordingStatus": {
+      "pending": "pending upload",
+      "uploaded": "uploaded",
+      "failed": "failed"
+    }
+  },
+  "noiseFloor": {
+    "title": "Noise floor",
+    "body": "Measures pose-tracking noise on this device. Stand still in full view of the camera for the whole capture — the report feeds exercise thresholds (dwellMs, exitMargin, tolerance) and decides whether subtle exercises like calf raises can be camera-scored.",
+    "durationLabel": "Capture duration",
+    "modelLabel": "Pose model",
+    "start": "Start capture",
+    "recordingCue": "Stand still — measuring tracking noise",
+    "remaining": "{{count}}s remaining",
+    "noPose": "No pose detected — step into frame",
+    "noPoseTitle": "No pose detected",
+    "noPoseBody": "No landmarks were captured. Make sure the whole body is visible and try again.",
+    "pluginError": "Pose tracking unavailable",
+    "resultsTitle": "Noise-floor report",
+    "summary": "{{frames}} frames over {{seconds}}s · dropout {{dropout}}% · model {{model}}",
+    "verdictsLabel": "Subtle-exercise verdicts",
+    "verdictViable": "viable",
+    "verdictGuidedOnly": "guided only",
+    "verdictInsufficient": "insufficient data",
+    "jointsLabel": "Angle jitter (°)",
+    "landmarksLabel": "Landmarks",
+    "colLandmark": "Landmark",
+    "colVisibility": "Visibility",
+    "colStddev": "σ (torso)",
+    "shareTitle": "Noise-floor report",
+    "shareJson": "Share report JSON",
+    "saveFrames": "Save raw frames",
+    "savedAs": "Saved: {{path}}",
+    "saveError": "Could not save the frame file.",
+    "recapture": "Record again"
+  },
+  "pain": {
+    "beforeTitle": "How is your pain before starting?",
+    "afterTitle": "How is your pain now?",
+    "adhocTitle": "Log a pain score",
+    "scoreLabel": "Pick a score from 0 (no pain) to 10 (worst pain).",
+    "scaleLow": "0 = no pain",
+    "scaleHigh": "10 = worst pain",
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "Anything worth telling your care team?",
+    "submit": "Save pain score",
+    "skip": "Skip",
+    "recorded": "Pain score saved.",
+    "logPain": "Log pain",
+    "locationLabel": "Where does it hurt? (optional)",
+    "locations.left_knee": "Left knee",
+    "locations.right_knee": "Right knee",
+    "locations.left_hip": "Left hip",
+    "locations.right_hip": "Right hip",
+    "locations.left_ankle": "Left ankle",
+    "locations.right_ankle": "Right ankle",
+    "locations.left_shoulder": "Left shoulder",
+    "locations.right_shoulder": "Right shoulder",
+    "locations.lower_back": "Lower back",
+    "locations.other": "Other"
+  },
+  "sync": {
+    "pendingBadge": "{{count}} item(s) waiting to sync — tap to retry",
+    "pending": "Waiting to sync",
+    "synced": "Synced"
+  },
+  "reminders": {
+    "title": "Time for your exercises",
+    "body": "Open PhysioMirror and do today's session.",
+    "permissionDenied": "Notifications are off for PhysioMirror. Enable them in system settings to get reminders."
+  },
+  "progress": {
+    "title": "Progress",
+    "thisWeek": "This week",
+    "adherence": "{{done}} of {{planned}} planned sessions",
+    "adherencePct": "{{pct}}% adherence",
+    "trends": "Trends",
+    "romTrend": "Range of motion (°)",
+    "painTrend": "Pain scores",
+    "noChartData": "No data yet — finish a session to see the trend."
+  },
+  "sessions": {
+    "recent": "Recent sessions",
+    "none": "No sessions recorded yet.",
+    "completed": "Completed",
+    "incomplete": "Not completed",
+    "reps": "{{completed}}/{{target}} reps",
+    "peakAngle": "Peak {{angle}}°"
+  },
+  "caregiver": {
+    "title": "Caregiver view",
+    "readOnly": "You can view the plan and sessions and request dose changes — only the clinician edits the plan.",
+    "linkedPatient": "Patient: {{id}}",
+    "noLinks": "No linked patients yet. Ask the patient or clinician to link your account.",
+    "planTitle": "Current plan"
+  },
+  "selfServe": {
+    "addToPlan": "Add to my plan",
+    "alreadyInPlan": "Already in your plan",
+    "addFailed": "Couldn't add this exercise — please try again.",
+    "wellnessNote": "General wellness guidance — this is not a rehabilitation plan."
+  },
+  "dosage": {
+    "requestChange": "Request change",
+    "formTitle": "Request a dose change",
+    "formIntro": "This goes to the clinician for review — the plan itself can't be changed here.",
+    "frequency": "Times per day",
+    "holdSeconds": "Hold (seconds)",
+    "note": "Note for the clinician (optional)",
+    "submit": "Send request",
+    "sent": "Request sent to the clinician.",
+    "queued": "Saved on this phone — it will be sent when you're back online.",
+    "invalid": "Enter whole numbers within the allowed range.",
+    "noChanges": "Change at least one value to send a request.",
+    "sectionTitle": "Change requests",
+    "empty": "No requests yet.",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "coaching": "Coaching",
+    "speakReps": "Speak rep counts aloud",
+    "reminders": "Daily exercise reminders",
+    "account": "Account",
+    "signedInAs": "Signed in as {{email}}",
+    "export": "Export my data",
+    "exporting": "Exporting…",
+    "exportTitle": "Your data export",
+    "delete": "Delete account",
+    "deleteConfirmTitle": "Delete account?",
+    "deleteConfirmBody": "This permanently deletes your account and all your data. This cannot be undone.",
+    "deleted": "Account deleted.",
+    "logout": "Sign out",
+    "recordingConsent": "Share session recordings",
+    "recordingConsentHint": "Optional — sends the stick-figure movement data recorded during exercises (never video) so your clinician can review your form. Off by default; you can turn it off anytime.",
+    "dangerZone": "Danger zone"
+  },
+  "account": {
+    "title": "Account & privacy",
+    "email": "Email",
+    "role": "Role",
+    "roles.patient": "Patient",
+    "roles.caregiver": "Caregiver",
+    "roles.clinician": "Clinician",
+    "roles.admin": "Admin",
+    "roles.self_user": "Personal wellness",
+    "exportHint": "Download or share a full copy of your data (JSON).",
+    "deleteHint": "Permanently removes your account and all your data.",
+    "deleteContinue": "Continue",
+    "deleteFinalTitle": "Are you absolutely sure?",
+    "deleteFinalBody": "Deleting your account is permanent. Your plans, sessions and progress will be removed and cannot be recovered.",
+    "notificationsSection": "Notifications",
+    "reminderTime": "Reminder time",
+    "reminderTimeHint": "First reminder of the day — extra sessions stay spread out.",
+    "reminderPreset.auto": "Automatic",
+    "reminderPreset.morning": "8:00 AM",
+    "reminderPreset.midday": "12:30 PM",
+    "reminderPreset.evening": "6:00 PM",
+    "exerciseSection": "Exercise",
+    "voiceCoach": "Voice coaching cues",
+    "voiceCoachHint": "Spoken guidance during exercises.",
+    "poseModel": "Tracking model",
+    "poseModelHint": "'Full' is more accurate but uses more battery.",
+    "poseModelChoices.lite": "Lite",
+    "poseModelChoices.full": "Full",
+    "privacySection": "Privacy",
+    "privacyNoVideo": "Video never leaves your phone.",
+    "privacyMetrics": "Only derived metrics (angles, rep counts) are uploaded.",
+    "privacyResearch": "Research prototype — not a certified medical device.",
+    "consentRecord": "Consent record",
+    "consentRecorded": "Recorded — tap to view",
+    "consentNotRecorded": "Not recorded yet — tap to view",
+    "consentSection": "Consent record",
+    "consentStatus": "Status",
+    "consentGranted": "Granted",
+    "consentDenied": "Denied",
+    "consentVersion": "Version",
+    "consentDate": "Recorded on",
+    "consentLocalOnly": "Accepted on this device — will sync when online.",
+    "consentUnavailable": "No consent record found.",
+    "dataSection": "Your data",
+    "voiceRate": "Voice speed",
+    "voiceRateHint": "How fast spoken coaching cues play.",
+    "voiceRateChoices.normal": "Normal",
+    "voiceRateChoices.slow": "Slow",
+    "largeText": "Larger text",
+    "largeTextHint": "Bigger cues and numbers during exercise sessions."
+  },
+  "engagement": {
+    "streakTitle": "Your streak",
+    "streakDays": "{{count}} days in a row",
+    "streakDays_one": "{{count}} day in a row",
+    "streakDays_other": "{{count}} days in a row",
+    "streakStart": "Finish a session to start your streak",
+    "weekSessions": "{{done}} of {{planned}} sessions this week",
+    "historyTitle": "Session history",
+    "historyEmpty": "No sessions yet — completed exercises will show up here.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "doneForDayTitle": "All done for today!",
+    "doneForDayBody": "Every exercise in today's plan is complete. Great work.",
+    "hold": "Hold",
+    "setComplete": "Set {{set}} of {{sets}} complete — rest",
+    "restNow": "Rest",
+    "setProgress": "Set {{current}} of {{total}}",
+    "repRow": "Rep {{index}}",
+    "repsTitle": "Reps",
+    "durationLabel": "Duration",
+    "romRange": "Range {{min}}° – {{max}}°",
+    "painChange": "Pain {{before}} → {{after}}",
+    "violationsTitle": "Form corrections",
+    "noViolations": "No form corrections recorded.",
+    "noRepData": "No per-rep data recorded.",
+    "viewAll": "View all",
+    "sessionFallback": "Exercise session",
+    "notFound": "Session not found."
+  },
+  "instructions": {
+    "title": "How to do it",
+    "generalNote": "General guidance only — always follow the plan your clinician gave you.",
+    "seated_knee_extension.step1": "Sit tall on a sturdy chair with both feet flat on the floor.",
+    "seated_knee_extension.step2": "Slowly straighten one knee, lifting your foot until the leg is as straight as is comfortable.",
+    "seated_knee_extension.step3": "Hold briefly at the top, keeping your thigh resting on the chair.",
+    "seated_knee_extension.step4": "Lower your foot back down slowly and with control.",
+    "seated_knee_extension.step5": "Repeat with smooth, steady movements — don't swing the leg.",
+    "heel_slide.step1": "Lie on your back with both legs straight and relaxed.",
+    "heel_slide.step2": "Slowly slide the heel of your working leg toward you, bending the knee.",
+    "heel_slide.step3": "Go only as far as is comfortable, keeping your heel on the surface.",
+    "heel_slide.step4": "Slide the leg back out straight with control.",
+    "heel_slide.step5": "Keep the rest of your body still while the leg moves.",
+    "straight_leg_raise.step1": "Lie on your back with one leg bent and the working leg straight.",
+    "straight_leg_raise.step2": "Tighten the thigh of the straight leg, keeping the knee straight.",
+    "straight_leg_raise.step3": "Lift the straight leg slowly to a comfortable height.",
+    "straight_leg_raise.step4": "Hold briefly, then lower it back down slowly.",
+    "straight_leg_raise.step5": "Keep the knee straight throughout — don't let it bend.",
+    "mini_squat.step1": "Stand with your feet shoulder-width apart, holding a stable support if needed.",
+    "mini_squat.step2": "Keeping your back straight, slowly bend your knees a small amount.",
+    "mini_squat.step3": "Go down only a little — a shallow, comfortable dip.",
+    "mini_squat.step4": "Push back up to standing with control.",
+    "mini_squat.step5": "Move slowly and keep your weight even on both feet.",
+    "glute_bridge.step1": "Lie on your back with knees bent and feet flat on the floor.",
+    "glute_bridge.step2": "Rest your arms by your sides, feet about hip-width apart.",
+    "glute_bridge.step3": "Push through your feet and lift your hips toward the ceiling.",
+    "glute_bridge.step4": "Hold briefly at the top, keeping your body in a straight line.",
+    "glute_bridge.step5": "Lower your hips back down slowly, pushing evenly through both feet.",
+    "side_lying_hip_abduction.step1": "Lie on your side with your legs straight and stacked.",
+    "side_lying_hip_abduction.step2": "Keep your hips stacked — don't roll forward or backward.",
+    "side_lying_hip_abduction.step3": "Slowly lift the top leg straight up, keeping the knee straight.",
+    "side_lying_hip_abduction.step4": "Hold briefly at a comfortable height.",
+    "side_lying_hip_abduction.step5": "Lower the leg back down slowly and with control.",
+    "standing_hip_flexion.step1": "Stand tall, holding a chair or wall for balance if needed.",
+    "standing_hip_flexion.step2": "Slowly lift one knee up in front of you.",
+    "standing_hip_flexion.step3": "Raise it to a comfortable height without leaning back.",
+    "standing_hip_flexion.step4": "Hold briefly, then lower your foot back down with control.",
+    "standing_hip_flexion.step5": "Switch legs and repeat, keeping your body upright.",
+    "wall_squat.step1": "Stand with your back resting against a wall.",
+    "wall_squat.step2": "Place your feet shoulder-width apart, a small step from the wall.",
+    "wall_squat.step3": "Slowly slide down the wall, bending your knees a little.",
+    "wall_squat.step4": "Hold a shallow, comfortable position — don't go too deep.",
+    "wall_squat.step5": "Slide back up the wall to standing, slowly and with control.",
+    "calf_raise.step1": "Stand tall with feet hip-width apart, holding a support if needed.",
+    "calf_raise.step2": "Keep your knees straight and your weight even on both feet.",
+    "calf_raise.step3": "Slowly rise up onto the balls of your feet.",
+    "calf_raise.step4": "Hold briefly at the top.",
+    "calf_raise.step5": "Lower your heels back down slowly and with control.",
+    "shoulder_external_rotation.step1": "Stand or sit tall with your elbow bent at a right angle.",
+    "shoulder_external_rotation.step2": "Keep your elbow tucked in against your side.",
+    "shoulder_external_rotation.step3": "Slowly rotate your forearm outward, away from your body.",
+    "shoulder_external_rotation.step4": "Go only as far as is comfortable, keeping the elbow tucked.",
+    "shoulder_external_rotation.step5": "Return to the start slowly and with control.",
+    "quad_sets.step1": "Lie on your back or sit with your leg stretched out straight.",
+    "quad_sets.step2": "Tighten the muscle on top of your thigh.",
+    "quad_sets.step3": "Press the back of your knee down into the surface.",
+    "quad_sets.step4": "Hold the squeeze, then relax your leg completely.",
+    "quad_sets.step5": "Follow the on-screen timer for each hold and rest.",
+    "ankle_pumps.step1": "Lie on your back or sit with your legs relaxed.",
+    "ankle_pumps.step2": "Point your toes down away from you, like pressing a pedal.",
+    "ankle_pumps.step3": "Then pull your toes back up toward you.",
+    "ankle_pumps.step4": "Keep moving up and down smoothly at a comfortable pace.",
+    "ankle_pumps.step5": "Follow the on-screen timer, then let your feet rest.",
+    "glute_sets.step1": "Lie on your back with your legs relaxed.",
+    "glute_sets.step2": "Squeeze your buttocks together firmly.",
+    "glute_sets.step3": "Hold the squeeze without holding your breath.",
+    "glute_sets.step4": "Relax completely and let go of the squeeze.",
+    "glute_sets.step5": "Follow the on-screen timer for each hold and rest."
+  },
+  "ai": {
+    "summaryTitle": "AI session summary",
+    "summaryLabel": "AI summary of {{exercise}}",
+    "generatedTag": "AI-generated · informational only",
+    "insightsTitle": "AI insights",
+    "generatedAt": "Generated {{date}}",
+    "askCoach": "Ask the AI coach",
+    "askCoachSubtitle": "General guidance — not medical advice",
+    "coachTitle": "AI Coach",
+    "coachDisclaimer": "General guidance only — for medical concerns contact your care team.",
+    "coachGreeting": "Hi! I'm your AI exercise coach. Ask me anything about today's exercises.",
+    "inputPlaceholder": "Ask about your exercises…",
+    "send": "Send",
+    "sendFailed": "Couldn't reach the coach. Please try again in a moment.",
+    "unavailable": "AI features are unavailable right now.",
+    "quickPrompts": {
+      "setup": "How do I set up my phone?",
+      "knee": "Tips for knee extension",
+      "progress": "How is my progress tracked?"
+    },
+    "thinking": "Thinking…",
+    "thought": "Thought",
+    "stop": "Stop",
+    "streamFailed": "The coach couldn't finish that reply — check your connection and retry.",
+    "tools": {
+      "generic": {
+        "active": "Checking your data…",
+        "done": "Checked your data"
+      },
+      "get_todays_plan": {
+        "active": "Checking today's plan…",
+        "done": "Checked today's plan"
+      },
+      "get_recent_sessions": {
+        "active": "Checking recent sessions…",
+        "done": "Checked recent sessions"
+      },
+      "get_pain_history": {
+        "active": "Checking your pain history…",
+        "done": "Checked pain history"
+      },
+      "get_progress_summary": {
+        "active": "Checking your progress…",
+        "done": "Checked progress"
+      }
+    }
+  },
+  "camera": {
+    "torch": "Torch",
+    "flipCamera": "Flip camera",
+    "mirrored": "Mirrored",
+    "preparing": "Preparing camera…",
+    "stayInFrame": "Stay in view of the camera",
+    "step_back": "Step back",
+    "step_closer": "Step closer",
+    "move_left": "Shift left",
+    "move_right": "Shift right"
+  },
+  "guide": {
+    "generalLabel": "General guidance",
+    "onboarding": {
+      "skip": "Skip",
+      "next": "Next",
+      "getStarted": "Get started",
+      "page1Title": "Set up your space",
+      "page1Body": "Find a clear spot and place your phone about 2 metres away so your whole body fits in the camera view.",
+      "page2Title": "Follow along with guidance",
+      "page2Body": "The camera tracks your movement right on your phone — you'll get voice and on-screen cues as you exercise.",
+      "page3Title": "Your clinician is with you",
+      "page3Body": "Your clinician sets your exercise plan and limits, and can see your progress between visits.",
+      "page4Title": "Your video stays private",
+      "page4Body": "Tracking happens on your device — video never leaves your phone. Only exercise metrics are uploaded."
+    },
+    "home": {
+      "title": "Get started",
+      "body": "New here? See how the app works and get your camera ready.",
+      "howItWorks": "How it works",
+      "setupGuide": "Setup guide"
+    },
+    "cameraSetup": {
+      "title": "Camera setup",
+      "subtitle": "A quick check before each session so tracking works well.",
+      "items": {
+        "distance": {
+          "title": "Phone about 2 metres away",
+          "body": "Prop it at roughly hip height, pointing at your exercise space."
+        },
+        "body": {
+          "title": "Whole body in view",
+          "body": "You should be fully visible from head to feet in the frame."
+        },
+        "lighting": {
+          "title": "Good, even lighting",
+          "body": "Avoid bright windows or lamps directly behind you."
+        },
+        "surface": {
+          "title": "Phone on a stable surface",
+          "body": "A shelf or tripod keeps the camera steady while you move."
+        },
+        "battery": {
+          "title": "Enough battery",
+          "body": "Make sure your phone won't run out mid-session."
+        }
+      },
+      "startHint": "Tick each item as you set up — then you're ready to exercise.",
+      "readyHint": "All set! Start your exercise whenever you're ready.",
+      "done": "Done"
+    },
+    "library": {
+      "title": "Exercise library",
+      "subtitle": "Learn each movement at your own pace — your plan decides your dose.",
+      "searchPlaceholder": "Search exercises",
+      "setupLink": "Camera setup guide",
+      "noMatches": "No exercises match your search.",
+      "wellnessDisclaimer": "General wellness exercises — not a rehabilitation program",
+      "joints": {
+        "heel_slide": "Knee · gentle bending",
+        "mini_squat": "Knees & hips · standing strength",
+        "seated_knee_extension": "Knee · seated strengthening",
+        "straight_leg_raise": "Hip & thigh · lying down",
+        "glute_bridge": "Hips & glutes · lying strength",
+        "side_lying_hip_abduction": "Hip · side-lying strength",
+        "standing_hip_flexion": "Hip · standing strength",
+        "wall_squat": "Knees & hips · wall-supported squat",
+        "calf_raise": "Ankles & calves · standing strength",
+        "shoulder_external_rotation": "Shoulder · rotation",
+        "quad_sets": "Thigh · lying hold",
+        "ankle_pumps": "Ankles · gentle movement",
+        "glute_sets": "Glutes · lying hold"
+      },
+      "blurbs": {
+        "heel_slide": "A gentle way to bend and straighten the knee while lying down.",
+        "mini_squat": "A small, supported dip to build leg strength safely.",
+        "seated_knee_extension": "Straighten the knee while seated to work the thigh.",
+        "straight_leg_raise": "Lift a straight leg while lying to strengthen the thigh.",
+        "glute_bridge": "Lift your hips while lying with knees bent to work the glutes.",
+        "side_lying_hip_abduction": "Lift the top leg while lying on your side to work the hip.",
+        "standing_hip_flexion": "March one knee up while standing to work the hip.",
+        "wall_squat": "Slide down a wall into a shallow squat to build leg strength.",
+        "calf_raise": "Rise onto your toes to strengthen the calves.",
+        "shoulder_external_rotation": "Rotate your forearm outward with the elbow tucked in.",
+        "quad_sets": "Tighten your thigh while lying down — a gentle hold.",
+        "ankle_pumps": "Pump your feet up and down while lying to keep ankles moving.",
+        "glute_sets": "Squeeze your buttocks together while lying — a gentle hold."
+      }
+    },
+    "detail": {
+      "stepsTitle": "Step by step",
+      "safetyTitle": "Before you start",
+      "safety1": "Move slowly and stay within a comfortable range.",
+      "safety2": "Stop and rest if something doesn't feel right.",
+      "safety3": "Keep a chair, wall or rail nearby for balance if needed.",
+      "practiceReplay": "Practice with a recorded replay",
+      "notFound": "Exercise not found."
+    },
+    "prepareTitle": "Before & after",
+    "warmup": {
+      "title": "Warm up",
+      "body": "A few easy minutes before exercising helps your body get ready.",
+      "tip1": "March gently in place or walk around the room for 1–2 minutes.",
+      "tip2": "Circle your ankles and gently bend and straighten your knees.",
+      "tip3": "Start slowly — your warm-up should feel easy, never painful."
+    },
+    "cooldown": {
+      "title": "Cool down",
+      "body": "Ease out of your session instead of stopping suddenly.",
+      "tip1": "Walk slowly for a minute or two until your breathing settles.",
+      "tip2": "Gently move your joints through a comfortable range.",
+      "tip3": "Sit down and rest if you feel tired or light-headed."
+    },
+    "achievements": {
+      "title": "Achievements",
+      "subtitle": "{{unlocked}} of {{total}} unlocked",
+      "locked": "Locked",
+      "progress": "{{current}} / {{target}}",
+      "earnedOn": "Earned {{date}}",
+      "emptyTitle": "No badges yet",
+      "emptyBody": "Finish your first exercise session to start earning badges."
+    },
+    "badges": {
+      "first_session": {
+        "title": "First session",
+        "body": "Complete your first exercise session."
+      },
+      "sessions_5": {
+        "title": "Getting going",
+        "body": "Complete 5 exercise sessions."
+      },
+      "streak_3": {
+        "title": "3-day streak",
+        "body": "Exercise on 3 days in a row."
+      },
+      "streak_7": {
+        "title": "7-day streak",
+        "body": "Exercise on 7 days in a row."
+      },
+      "reps_10": {
+        "title": "First 10 reps",
+        "body": "Complete 10 reps in total."
+      },
+      "reps_50": {
+        "title": "50 reps",
+        "body": "Complete 50 reps in total."
+      },
+      "reps_100": {
+        "title": "100 reps",
+        "body": "Complete 100 reps in total."
+      },
+      "comfortable_session": {
+        "title": "Comfortable session",
+        "body": "Finish a session you recorded as comfortable beforehand."
+      },
+      "rom_personal_best": {
+        "title": "New personal best",
+        "body": "Beat your own best movement angle in a session."
+      }
+    }
+  },
+  "motion": {
+    "errorBoundary": {
+      "title": "Something went wrong",
+      "body": "The app hit an unexpected problem — your data is safe. Try again or head back home.",
+      "tryAgain": "Try again",
+      "goHome": "Go home"
+    }
+  },
+  "difficulty": {
+    "title": "How did that feel?",
+    "tooEasy": "Too easy",
+    "justRight": "Just right",
+    "tooHard": "Too hard"
+  },
+  "nudges": {
+    "title": "Messages",
+    "empty": "No messages yet — check-ins and tips from your care team will show up here.",
+    "from": "From {{name}}",
+    "kinds.encouragement": "Encouragement",
+    "kinds.check_in": "Check-in",
+    "kinds.form_tip": "Form tip"
+  },
+  "share": {
+    "title": "Session summary",
+    "button": "Share summary",
+    "exercise": "Exercise: {{name}}",
+    "date": "Date: {{date}}",
+    "reps": "Reps: {{completed}} of {{target}}",
+    "repsNoTarget": "Reps: {{completed}}",
+    "quality": "Quality: {{percent}}%",
+    "pain": "Pain: {{before}} before · {{after}} after",
+    "duration": "Duration: {{duration}}"
+  }
+}

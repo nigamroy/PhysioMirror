@@ -1,0 +1,68 @@
+[project]
+name = "physiomirror-analysis"
+version = "0.1.0"
+description = "Phase-7 optional worker: analyzes consented patient exercise video clips (rtmlib/RTMPose) into joint-angle reports, then deletes the video."
+readme = "README.md"
+requires-python = ">=3.12"
+# Phase 7 inference + API deps.
+# - rtmlib is Apache-2.0 (verified on PyPI) and does NOT depend on
+#   ultralytics/AGPL code. It wraps RTMPose ONNX models.
+# - rtmlib declares opencv-python + opencv-contrib-python. Those wheels
+#   provide the same `cv2` package as opencv-python-headless, so we keep
+#   opencv-python-headless out of the runtime deps to avoid file collisions
+#   inside the venv; the Docker image installs `opencv-python-headless` and
+#   `rtmlib --no-deps` instead (see Dockerfile).
+dependencies = [
+    "fastapi>=0.110",
+    "numpy>=1.26",
+    "onnxruntime>=1.17",
+    "opencv-python-headless>=4.9",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.2",
+    "python-multipart>=0.0.9",
+    "uvicorn>=0.29",
+]
+
+# Real RTMPose inference. Kept optional so the core service/tests never need
+# the heavy (and cv2-colliding) rtmlib dep set. Install with:
+#   uv sync --extra pose        (adds rtmlib + its opencv-python deps)
+# or `uv pip install rtmlib --no-deps` on top of the headless cv2 install.
+[project.optional-dependencies]
+pose = ["rtmlib>=0.0.13"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27",
+    "pytest>=8.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-tqdm>=4.66",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/analysis"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["rtmlib", "rtmlib.*"]
+ignore_missing_imports = true
