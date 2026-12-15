@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "PhysioMirror",
+    "slug": "physiomirror",
+    "version": "0.1.0",
+    "scheme": "physiomirror",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0E7C86"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.physiomirror.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "The camera tracks your body joints on-device to guide your exercise. Video never leaves your phone."
+      }
+    },
+    "android": {
+      "package": "com.physiomirror.app",
+      "permissions": ["CAMERA"],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0E7C86"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-notifications",
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-localization",
+      "@physiomirror/pose-landmarker"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native build output (prebuild dirs only — module sources under modules/ are tracked)
+/android/
+/ios/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# local env
+.env
+.env.local
+
+# npm verification artifact — the monorepo uses pnpm, do not commit
+package-lock.json
+
+# Phase 4: BlazePose .task model files are too large for git.
+# Distribution/loading instructions will be documented then.
+*.task
+
+# misc
+*.tsbuildinfo
+.DS_Store

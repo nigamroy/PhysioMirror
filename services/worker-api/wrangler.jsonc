@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rehabcoach-worker-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  "observability": {
+    "enabled": true,
+  },
+  // Workers AI — env.AI.run(model, payload). Used by /api/v1/ai/* endpoints
+  // (clinician-supervised research prototype; all AI output is informational
+  // only, never medical advice).
+  "ai": {
+    "binding": "AI",
+  },
+  // Pure Web APIs only (WebCrypto, jose) — no nodejs_compat needed.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rehabcoach-d1",
+      "database_id": "3073ff2f-bc6b-4ae9-9463-445fb09aae23",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "vars": {
+    // Non-secret tuning knobs (secrets live in .dev.vars / `wrangler secret put`).
+    "SAFETY_VIOLATION_THRESHOLD": "3",
+    "INACTIVITY_ALERT_DAYS": "2",
+  },
+}

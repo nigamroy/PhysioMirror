@@ -1,0 +1,27 @@
+{
+  "name": "@physiomirror/pose-landmarker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "VisionCamera v5 frame-processor plugin: BlazePose landmark detection via MediaPipe tasks-vision, exposed as a Nitro module.",
+  "main": "src/index.ts",
+  "react-native": "src/index.ts",
+  "source": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "specs": "nitrogen"
+  },
+  "dependencies": {
+    "@expo/config-plugins": "*"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*",
+    "react-native-nitro-modules": "*",
+    "react-native-vision-camera": "*"
+  },
+  "devDependencies": {
+    "nitrogen": "0.37.1",
+    "react-native-nitro-modules": "0.37.1",
+    "react-native-vision-camera": "5.2.3"
+  }
+}

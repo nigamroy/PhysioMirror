@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+coverage/
+next-env.d.ts
+.env*.local
+# .env.production is committed on purpose: it only pins the public
+# NEXT_PUBLIC_API_URL inlined into the client bundle at build time.
+!.env.production
+*.tsbuildinfo
+
+# OpenNext for Cloudflare build output + local wrangler state
+.open-next/
+.wrangler/
+.dev.vars
+cloudflare-env.d.ts

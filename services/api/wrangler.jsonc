@@ -1,0 +1,60 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rehabcoach-api",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-11-01",
+  "account_id": "337c662fed500c2dff530141baaf75c9",
+  "observability": {
+    "enabled": true,
+  },
+  // FastAPI runs in a Cloudflare Container (decision D1). `wrangler deploy`
+  // builds ./Dockerfile, pushes the image, and provisions the container.
+  "containers": [
+    {
+      "class_name": "ApiContainer",
+      "image": "./Dockerfile",
+      "instance_type": "basic",
+      // Keep in sync with MAX_INSTANCES in worker/index.ts.
+      "max_instances": 3,
+    },
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "API_CONTAINER",
+        "class_name": "ApiContainer",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["ApiContainer"],
+    },
+  ],
+  // Workers AI binding — the container can't hold one, so the Worker proxies
+  // /internal/cf/accounts/{acct}/ai/run/{model} onto it (worker/index.ts).
+  "ai": {
+    "binding": "AI",
+  },
+  // Daily maintenance cron (03:00 UTC ≈ 08:30 IST): the Worker's `scheduled`
+  // handler calls the container's /internal/maintenance route — inactivity
+  // alerts + expired-recording purge (DPDP storage limitation).
+  "triggers": {
+    "crons": ["0 3 * * *"],
+  },
+  // Non-secret env (visible in config; forwarded to the container via
+  // ApiContainer.envVars). Secrets — DATABASE_URL, JWT_SECRET_KEY,
+  // CF_AI_API_TOKEN — are set with `wrangler secret put` and never committed.
+  // See docs/DEPLOY_FASTAPI.md.
+  "vars": {
+    "APP_ENV": "production",
+    "CF_ACCOUNT_ID": "337c662fed500c2dff530141baaf75c9",
+    // Container-side Workers AI endpoint: the Worker's own internal proxy
+    // (see worker/index.ts) — no public API token needed.
+    "CF_AI_BASE_URL": "https://rehabcoach-api.rough-cell-383c.workers.dev/internal/cf",
+    "CORS_ORIGINS": "https://rehabcoach-dashboard.rough-cell-383c.workers.dev",
+    "SAFETY_VIOLATION_THRESHOLD": "3",
+    "INACTIVITY_ALERT_DAYS": "2",
+  },
+}

@@ -1,0 +1,35 @@
+node_modules
+pnpm-lock.yaml
+.next
+dist
+coverage
+.expo
+**/*.tsbuildinfo
+next-env.d.ts
+expo-env.d.ts
+# Generated code
+apps/mobile/src/lib/api-types.ts
+apps/dashboard/src/lib/api-types.ts
+services/api/openapi.json
+apps/mobile/modules/pose-landmarker/nitrogen/
+apps/mobile/src/pose/fixtures.ts
+# Generated Python lockfiles
+uv.lock
+# Native build dirs (prebuild output)
+apps/mobile/android/
+apps/mobile/ios/
+.venv
+__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+# Cloudflare worker local state + SQL (no prettier parser)
+.wrangler
+.open-next
+**/*.sql
+
+# CMake/Nitro build cache
+.cxx
+**/.cxx/**
+# GitHub Pages web deck (maintained by hand — do not reformat)
+docs/index.html
