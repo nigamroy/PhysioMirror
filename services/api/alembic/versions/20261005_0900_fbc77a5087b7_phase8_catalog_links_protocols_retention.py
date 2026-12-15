@@ -67,16 +67,8 @@ def upgrade() -> None:
             """
         )
     )
-    op.execute(
-        sa.text(
-            "ALTER TABLE care_links ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ"
-        )
-    )
-    op.execute(
-        sa.text(
-            "ALTER TABLE care_links ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ"
-        )
-    )
+    op.execute(sa.text("ALTER TABLE care_links ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ"))
+    op.execute(sa.text("ALTER TABLE care_links ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ"))
     # Backfill permissions from role where the default was left in place.
     op.execute(
         sa.text(
@@ -123,9 +115,7 @@ def upgrade() -> None:
 
     # --- session_recording.expires_at (DPDP retention) ---
     op.execute(
-        sa.text(
-            "ALTER TABLE session_recording ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ"
-        )
+        sa.text("ALTER TABLE session_recording ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ")
     )
     # Backfill existing rows with the default retention window from upload.
     op.execute(
@@ -137,9 +127,7 @@ def upgrade() -> None:
             """
         )
     )
-    op.execute(
-        sa.text("ALTER TABLE session_recording ALTER COLUMN expires_at SET NOT NULL")
-    )
+    op.execute(sa.text("ALTER TABLE session_recording ALTER COLUMN expires_at SET NOT NULL"))
     op.execute(
         sa.text(
             """
@@ -157,6 +145,4 @@ def downgrade() -> None:
     op.execute(sa.text("ALTER TABLE care_links DROP COLUMN IF EXISTS expires_at"))
     op.execute(sa.text("ALTER TABLE care_links DROP COLUMN IF EXISTS granted_by"))
     op.execute(sa.text("ALTER TABLE care_links DROP COLUMN IF EXISTS permissions"))
-    op.execute(
-        sa.text("ALTER TABLE exercise_templates DROP COLUMN IF EXISTS clinical_only")
-    )
+    op.execute(sa.text("ALTER TABLE exercise_templates DROP COLUMN IF EXISTS clinical_only"))

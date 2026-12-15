@@ -20,9 +20,7 @@ PrescriberUser = Annotated[User, Depends(require_role(Role.CLINICIAN, Role.ADMIN
 
 
 @router.get("", response_model=list[ProtocolTemplateOut])
-async def list_protocol_templates(
-    user: PrescriberUser, db: DbDep
-) -> list[ProtocolTemplateOut]:
+async def list_protocol_templates(user: PrescriberUser, db: DbDep) -> list[ProtocolTemplateOut]:
     """List all protocol templates (clinician/admin only)."""
     result = await db.execute(select(ProtocolTemplate).order_by(ProtocolTemplate.key))
     return [ProtocolTemplateOut.model_validate(t) for t in result.scalars().all()]

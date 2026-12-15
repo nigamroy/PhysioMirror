@@ -15,14 +15,10 @@ from tests.conftest import TEMPLATE_DEFINITION, World, auth_headers
 from tests.test_self_user import _register
 
 
-async def _add_clinical_template(
-    db: AsyncSession, key: str = "wall_squat"
-) -> ExerciseTemplate:
+async def _add_clinical_template(db: AsyncSession, key: str = "wall_squat") -> ExerciseTemplate:
     """A clinical-only template (column default is true — fail closed, so
     this also covers rows that never set the flag)."""
-    template = ExerciseTemplate(
-        key=key, version=1, definition={**TEMPLATE_DEFINITION, "id": key}
-    )
+    template = ExerciseTemplate(key=key, version=1, definition={**TEMPLATE_DEFINITION, "id": key})
     db.add(template)
     await db.commit()
     return template
@@ -86,9 +82,10 @@ async def test_self_user_plan_rejects_clinical_template(
         headers=headers,
     )
     assert resp.status_code == 422, resp.text
-    assert "clinician" in resp.json()["detail"].lower() or "supervision" in resp.json()[
-        "detail"
-    ].lower()
+    assert (
+        "clinician" in resp.json()["detail"].lower()
+        or "supervision" in resp.json()["detail"].lower()
+    )
 
     # Same rejection on update — create a wellness plan, then try to swap in
     # the clinical template.
@@ -131,9 +128,7 @@ async def test_clinician_plan_may_use_clinical_template(
     assert resp.json()["items"][0]["exercise_template_id"] == str(clinical.id)
 
 
-async def test_self_user_wellness_plan_succeeds(
-    client: AsyncClient, world: World
-) -> None:
+async def test_self_user_wellness_plan_succeeds(client: AsyncClient, world: World) -> None:
     headers, user_id = await _register(client, "self@x.dev")
     resp = await client.post(
         "/api/v1/plans",
@@ -141,6 +136,4 @@ async def test_self_user_wellness_plan_succeeds(
         headers=headers,
     )
     assert resp.status_code == 201, resp.text
-    assert resp.json()["items"][0]["exercise_template_id"] == str(
-        world.templates["heel_slide"].id
-    )
+    assert resp.json()["items"][0]["exercise_template_id"] == str(world.templates["heel_slide"].id)

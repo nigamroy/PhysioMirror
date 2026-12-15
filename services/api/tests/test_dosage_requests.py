@@ -428,9 +428,7 @@ async def test_create_request_idempotent_on_client_request_id(
     rows = (
         (
             await db.execute(
-                select(DosageRequest).where(
-                    DosageRequest.client_request_id == "crid_dosage_1"
-                )
+                select(DosageRequest).where(DosageRequest.client_request_id == "crid_dosage_1")
             )
         )
         .scalars()

@@ -18,9 +18,7 @@ from tests.conftest import World, auth_headers
 from tests.test_telemetry import FAULTS, REP_SCORES, _post_session
 
 
-async def _get_link(
-    db: AsyncSession, patient_id: uuid.UUID, linked_user_id: uuid.UUID
-) -> CareLink:
+async def _get_link(db: AsyncSession, patient_id: uuid.UUID, linked_user_id: uuid.UUID) -> CareLink:
     link = (
         (
             await db.execute(
@@ -107,9 +105,7 @@ async def test_revoke_endpoint(client: AsyncClient, world: World) -> None:
     ).status_code == 404
 
     # The patient (grantor side) revokes the clinician link.
-    resp = await client.post(
-        f"/api/v1/care-links/{clinician_link['id']}/revoke", headers=p1
-    )
+    resp = await client.post(f"/api/v1/care-links/{clinician_link['id']}/revoke", headers=p1)
     assert resp.status_code == 200, resp.text
     assert resp.json()["revoked_at"] is not None
 
@@ -119,22 +115,16 @@ async def test_revoke_endpoint(client: AsyncClient, world: World) -> None:
     ).status_code == 403
 
     # The linked party can revoke their own link too.
-    resp = await client.post(
-        f"/api/v1/care-links/{caregiver_link['id']}/revoke", headers=cg
-    )
+    resp = await client.post(f"/api/v1/care-links/{caregiver_link['id']}/revoke", headers=cg)
     assert resp.status_code == 200, resp.text
     assert resp.json()["revoked_at"] is not None
 
     # Re-revoking is an idempotent no-op.
-    resp = await client.post(
-        f"/api/v1/care-links/{caregiver_link['id']}/revoke", headers=cg
-    )
+    resp = await client.post(f"/api/v1/care-links/{caregiver_link['id']}/revoke", headers=cg)
     assert resp.status_code == 200
 
 
-async def test_link_permissions_and_grantor_round_trip(
-    client: AsyncClient, world: World
-) -> None:
+async def test_link_permissions_and_grantor_round_trip(client: AsyncClient, world: World) -> None:
     c1 = await auth_headers(client, "clinician@test.dev")
     cg = await auth_headers(client, "caregiver@test.dev")
 
@@ -180,9 +170,5 @@ async def test_link_permissions_and_grantor_round_trip(
 
     # Fixture rows carry the server default [] — the API derives on create.
     c1_links = (await client.get("/api/v1/care-links", headers=c1)).json()
-    fixture_link = next(
-        lnk
-        for lnk in c1_links
-        if lnk["patient_id"] == str(world.patient1.id)
-    )
+    fixture_link = next(lnk for lnk in c1_links if lnk["patient_id"] == str(world.patient1.id))
     assert fixture_link["permissions"] == []

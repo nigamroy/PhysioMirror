@@ -39,15 +39,11 @@ async def upsert_templates(defs: list[dict[str, Any]]) -> tuple[int, int]:
             # authoritative query-time flag; the definition blob carries the
             # same value for the engine/clients.
             clinical_only = bool(d.get("clinicalOnly", True))
-            result = await db.execute(
-                select(ExerciseTemplate).where(ExerciseTemplate.key == key)
-            )
+            result = await db.execute(select(ExerciseTemplate).where(ExerciseTemplate.key == key))
             template = result.scalar_one_or_none()
             if template is None:
                 db.add(
-                    ExerciseTemplate(
-                        key=key, version=1, definition=d, clinical_only=clinical_only
-                    )
+                    ExerciseTemplate(key=key, version=1, definition=d, clinical_only=clinical_only)
                 )
                 created += 1
             elif template.definition != d or template.clinical_only != clinical_only:

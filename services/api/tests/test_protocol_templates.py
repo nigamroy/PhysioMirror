@@ -80,9 +80,7 @@ async def test_protocol_list_and_get(client: AsyncClient, world: World, db: Asyn
     by_key = await client.get("/api/v1/protocol-templates/tka_standard", headers=c1)
     assert by_key.status_code == 200
     assert by_key.json()["id"] == str(protocol.id)
-    assert (
-        await client.get("/api/v1/protocol-templates/nope", headers=c1)
-    ).status_code == 404
+    assert (await client.get("/api/v1/protocol-templates/nope", headers=c1)).status_code == 404
     # Detail is also prescriber-only.
     assert (
         await client.get(f"/api/v1/protocol-templates/{protocol.id}", headers=p1)
@@ -109,18 +107,14 @@ async def test_apply_protocol_replaces_items(
     # Week-1 items replaced the previous two items.
     items = plan["items"]
     assert len(items) == 2
-    by_key = {
-        i["exercise_template_id"]: i for i in items
-    }
+    by_key = {i["exercise_template_id"]: i for i in items}
     assert str(world.templates["heel_slide"].id) in by_key
     assert str(world.templates["seated_knee_extension"].id) in by_key
     ske = by_key[str(world.templates["seated_knee_extension"].id)]
     assert ske["sets"] == 2 and ske["reps"] == 10 and ske["frequency_per_day"] == 2
 
     # plan_change audit row recorded the apply.
-    changes = (
-        (await client.get(f"/api/v1/plans/{world.plan.id}/changes", headers=c1)).json()
-    )
+    changes = (await client.get(f"/api/v1/plans/{world.plan.id}/changes", headers=c1)).json()
     apply_changes = [c for c in changes if c["change_type"] == "apply_protocol"]
     assert len(apply_changes) == 1
     assert apply_changes[0]["payload"]["protocol_template_id"] == str(protocol.id)
@@ -154,9 +148,7 @@ async def test_apply_protocol_errors_and_dedupe(
     client: AsyncClient, world: World, db: AsyncSession
 ) -> None:
     await _add_protocol(db)
-    await _add_protocol(
-        db, key="bad_protocol", weeks=_weeks([_item("no_such_exercise")])
-    )
+    await _add_protocol(db, key="bad_protocol", weeks=_weeks([_item("no_such_exercise")]))
     c1 = await auth_headers(client, "clinician@test.dev")
     assert world.plan is not None
     url = f"/api/v1/plans/{world.plan.id}/apply-protocol"
@@ -165,9 +157,7 @@ async def test_apply_protocol_errors_and_dedupe(
     assert (
         await client.post(url, json={"protocol_template_id": "nope"}, headers=c1)
     ).status_code == 404
-    resp = await client.post(
-        url, json={"protocol_template_id": "bad_protocol"}, headers=c1
-    )
+    resp = await client.post(url, json={"protocol_template_id": "bad_protocol"}, headers=c1)
     assert resp.status_code == 422
     assert "no_such_exercise" in resp.json()["detail"]
     assert (

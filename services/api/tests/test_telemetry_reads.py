@@ -85,9 +85,7 @@ async def test_session_telemetry_empty(client: AsyncClient, world: World) -> Non
     assert resp.json() == {"faults": [], "rep_scores": []}
 
 
-async def test_session_telemetry_scoped_by_care_links(
-    client: AsyncClient, world: World
-) -> None:
+async def test_session_telemetry_scoped_by_care_links(client: AsyncClient, world: World) -> None:
     p1 = await auth_headers(client, "patient1@test.dev")
     p2 = await auth_headers(client, "patient2@test.dev")
     c1 = await auth_headers(client, "clinician@test.dev")

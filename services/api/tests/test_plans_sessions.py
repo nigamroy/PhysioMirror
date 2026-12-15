@@ -208,9 +208,7 @@ async def test_get_session_by_id(client: AsyncClient, world: World) -> None:
 # --- GET /sessions/lookup?client_request_id= (mobile recording backfill) ------
 
 
-async def test_session_lookup_by_client_request_id(
-    client: AsyncClient, world: World
-) -> None:
+async def test_session_lookup_by_client_request_id(client: AsyncClient, world: World) -> None:
     p1 = await auth_headers(client, "patient1@test.dev")
     resp = await client.post(
         "/api/v1/sessions",
@@ -233,9 +231,7 @@ async def test_session_lookup_by_client_request_id(
     assert resp.json() == {"id": session_id}
 
 
-async def test_session_lookup_not_found_and_scoped(
-    client: AsyncClient, world: World
-) -> None:
+async def test_session_lookup_not_found_and_scoped(client: AsyncClient, world: World) -> None:
     p1 = await auth_headers(client, "patient1@test.dev")
     p2 = await auth_headers(client, "patient2@test.dev")
     c1 = await auth_headers(client, "clinician@test.dev")

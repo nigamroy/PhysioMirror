@@ -202,9 +202,7 @@ class CareLink(TimestampMixin, Base):
     role: Mapped[CareLinkRole] = mapped_column(_enum(CareLinkRole, "care_link_role"))
     # What the linked user may do — defaults derive from ``role``
     # (``CARE_LINK_DEFAULT_PERMISSIONS``) when the caller omits them.
-    permissions: Mapped[list[Any]] = mapped_column(
-        JSONB_COMPAT, default=list, server_default="[]"
-    )
+    permissions: Mapped[list[Any]] = mapped_column(JSONB_COMPAT, default=list, server_default="[]")
     # Who granted the link; SET NULL so the audit trail survives the
     # grantor's account deletion.
     granted_by: Mapped[uuid.UUID | None] = mapped_column(
@@ -586,9 +584,7 @@ class SessionNote(TimestampMixin, Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sessions.id", ondelete="CASCADE"))
-    author_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL")
-    )
+    author_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     body: Mapped[str] = mapped_column(sa.Text)
     # Outbox idempotency key (see Session.client_request_id) — globally
     # unique so a retried POST dedupes instead of double-annotating.
@@ -608,9 +604,7 @@ class Nudge(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     patient_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    author_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL")
-    )
+    author_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     body: Mapped[str] = mapped_column(sa.Text)
     # Plain string, validated against the allowed set in NudgeCreate —
     # enum-free like plan_change.actor_role so values evolve without

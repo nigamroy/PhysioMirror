@@ -25,9 +25,7 @@ from tests.test_telemetry import (
 async def _upload_recording(
     client: AsyncClient, world: World, headers: dict[str, str], crid: str
 ) -> dict[str, Any]:
-    status, session = await _post_session(
-        client, headers, world.plan_items[0].id, crid=crid
-    )
+    status, session = await _post_session(client, headers, world.plan_items[0].id, crid=crid)
     assert status == 201, session
     await _set_recording_consent(client, headers, granted=True)
     resp = await client.post(
@@ -40,9 +38,7 @@ async def _upload_recording(
     return body
 
 
-async def test_recording_retention_default(
-    client: AsyncClient, world: World
-) -> None:
+async def test_recording_retention_default(client: AsyncClient, world: World) -> None:
     p1 = await auth_headers(client, "patient1@test.dev")
     rec = await _upload_recording(client, world, p1, "crid_ret1")
     assert rec["expires_at"] is not None
@@ -86,29 +82,21 @@ async def test_purge_recordings_deletes_only_expired(
 
     row = (
         await db.execute(
-            select(SessionRecording).where(
-                SessionRecording.id == uuid.UUID(expired["id"])
-            )
+            select(SessionRecording).where(SessionRecording.id == uuid.UUID(expired["id"]))
         )
     ).scalar_one()
     row.expires_at = datetime.now(UTC) - timedelta(days=1)
     await db.commit()
 
     # Admin-only.
-    assert (
-        await client.post("/api/v1/admin/purge-recordings", headers=c1)
-    ).status_code == 403
-    assert (
-        await client.post("/api/v1/admin/purge-recordings", headers=p1)
-    ).status_code == 403
+    assert (await client.post("/api/v1/admin/purge-recordings", headers=c1)).status_code == 403
+    assert (await client.post("/api/v1/admin/purge-recordings", headers=p1)).status_code == 403
 
     resp = await client.post("/api/v1/admin/purge-recordings", headers=admin)
     assert resp.status_code == 200, resp.text
     assert resp.json() == {"recordings_purged": 1}
 
-    remaining = (
-        (await db.execute(select(SessionRecording.id))).scalars().all()
-    )
+    remaining = (await db.execute(select(SessionRecording.id))).scalars().all()
     assert remaining == [uuid.UUID(fresh["id"])]
 
     # Idempotent — nothing left to purge.
@@ -117,15 +105,11 @@ async def test_purge_recordings_deletes_only_expired(
 
     # Sanity: the fresh recording still serves.
     assert (
-        await client.get(
-            f"/api/v1/sessions/{fresh['session_id']}/recording", headers=c1
-        )
+        await client.get(f"/api/v1/sessions/{fresh['session_id']}/recording", headers=c1)
     ).status_code == 200
 
 
-async def test_export_still_includes_recording_metadata(
-    client: AsyncClient, world: World
-) -> None:
+async def test_export_still_includes_recording_metadata(client: AsyncClient, world: World) -> None:
     """The export path keeps working — metadata only, now with expires_at."""
     p1 = await auth_headers(client, "patient1@test.dev")
     rec = await _upload_recording(client, world, p1, "crid_ret5")

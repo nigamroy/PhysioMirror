@@ -143,9 +143,9 @@ class CareLinkCreate(BaseModel):
     relationship: str = Field(min_length=1, max_length=64)
     role: CareLinkRole
     # None → derived from ``role`` (see CARE_LINK_DEFAULT_PERMISSIONS).
-    permissions: (
-        list[Annotated[str, StringConstraints(min_length=1, max_length=64)]] | None
-    ) = Field(default=None, max_length=16)
+    permissions: list[Annotated[str, StringConstraints(min_length=1, max_length=64)]] | None = (
+        Field(default=None, max_length=16)
+    )
     # Optional link expiry — after this the link denies access (and can be
     # re-granted by re-POSTing).
     expires_at: datetime | None = None

@@ -328,9 +328,7 @@ async def apply_protocol(
             detail="Protocol template has no weeks",
         )
     try:
-        week_items = [
-            ProtocolWeekItem.model_validate(i) for i in protocol.weeks[0]["items"]
-        ]
+        week_items = [ProtocolWeekItem.model_validate(i) for i in protocol.weeks[0]["items"]]
     except (KeyError, TypeError, ValueError):
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -341,9 +339,7 @@ async def apply_protocol(
     for item in week_items:
         template = (
             await db.execute(
-                select(ExerciseTemplate).where(
-                    ExerciseTemplate.key == item.exercise_template_key
-                )
+                select(ExerciseTemplate).where(ExerciseTemplate.key == item.exercise_template_key)
             )
         ).scalar_one_or_none()
         if template is None:
