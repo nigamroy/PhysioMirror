@@ -64,7 +64,10 @@ jest.mock('react-native-vision-camera', () => ({
     canRequestPermission: false,
     requestPermission: jest.fn(() => Promise.resolve(true)),
   }),
-  CommonResolutions: { VGA_16_9: { width: 480, height: 854 } },
+  CommonResolutions: {
+    VGA_16_9: { width: 480, height: 854 },
+    VGA_4_3: { width: 480, height: 640 },
+  },
   VisionCamera: {},
 }));
 
@@ -227,13 +230,19 @@ describe('exercise camera screen', () => {
     expect(screen.getByTestId('camera-flip')).toBeTruthy();
   });
 
-  test('camera flip shows the mirrored hint once', async () => {
+  test('session starts on the front camera; flipping back to front shows the mirrored hint once', async () => {
     const user = await reachPositioning();
+    expect(screen.queryByTestId('mirror-hint')).toBeNull();
 
+    // front → back: not mirrored, no hint.
+    await user.press(screen.getByTestId('camera-flip'));
+    expect(screen.queryByTestId('mirror-hint')).toBeNull();
+
+    // back → front: the hint appears once…
     await user.press(screen.getByTestId('camera-flip'));
     await waitFor(() => expect(screen.getByTestId('mirror-hint')).toBeTruthy());
 
-    // Second flip (front → back) must NOT re-show the hint.
+    // …and front → back clears it.
     await user.press(screen.getByTestId('camera-flip'));
     await waitFor(() => expect(screen.queryByTestId('mirror-hint')).toBeNull());
   });

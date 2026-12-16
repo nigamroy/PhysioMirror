@@ -69,7 +69,9 @@ A working, end-to-end research prototype — the code in this repository:
 - Phase-based rep engine (setup → lift → hold → lower → rest) with
   dwell/hysteresis constraint evaluation, severity-ranked cue arbitration,
   per-rep quality scoring, and tracking-loss grace/recovery handling
-- Camera controls: torch, front/back flip, pause/resume, end session
+- Camera controls: torch, front/back flip, pause/resume, end session. Sessions
+  start on the **front** camera (the patient sees the screen; ~2 m for full body)
+  and analyse the full-width 4:3 frame
 - Positioning gate with a full-body silhouette guide and directional hints,
   spoken aloud (repeated while unresolved; "step into view" when no one is seen)
 - Guided (timer-based) isometric exercises alongside camera-scored ones

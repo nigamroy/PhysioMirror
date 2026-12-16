@@ -52,7 +52,10 @@ jest.mock('react-native-vision-camera', () => {
       canRequestPermission: true,
       requestPermission: jest.fn(() => Promise.resolve(true)),
     }),
-    CommonResolutions: { VGA_16_9: { width: 480, height: 854 } },
+    CommonResolutions: {
+      VGA_16_9: { width: 480, height: 854 },
+      VGA_4_3: { width: 480, height: 640 },
+    },
     VisionCamera: {},
   };
 });

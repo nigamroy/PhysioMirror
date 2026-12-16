@@ -83,7 +83,8 @@ The developer menu is the primary verification path.
    - Deny → the screen shows a permission message with a **Grant** button
      and a **Back** button; no crash, no black screen.
    - Grant → camera preview appears.
-3. **Positioning phase**: a banner at the top reads the current
+3. **Positioning phase** (starts on the **front** camera — prop the phone
+   upright and stand ~2 m away for full-body exercises): a banner at the top reads the current
    positioning instruction (e.g. "Step back so your whole body is
    visible"). The same instruction is **spoken** when it changes and
    repeated every 3 s while unresolved; with nobody in view the app says
