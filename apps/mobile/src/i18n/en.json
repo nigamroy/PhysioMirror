@@ -771,5 +771,12 @@
     "quality": "Quality: {{percent}}%",
     "pain": "Pain: {{before}} before · {{after}} after",
     "duration": "Duration: {{duration}}"
+  },
+  "walkthrough": {
+    "title": "How to do it",
+    "ready": "I'm ready — start",
+    "replay": "Hear it again",
+    "getReady": "Now stand in front of the camera. I'll tell you when you're in position.",
+    "imageLabel": "Step picture {{step}}"
   }
 }

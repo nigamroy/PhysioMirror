@@ -161,6 +161,9 @@ async function reachPositioning() {
   const user = userEvent.setup();
   await waitFor(() => expect(screen.getByTestId('pain-before')).toBeTruthy());
   await user.press(screen.getByTestId('pain-skip'));
+  // Pain check → "How to do it" walkthrough → camera.
+  await waitFor(() => expect(screen.getByTestId('exercise-walkthrough')).toBeTruthy());
+  await user.press(screen.getByTestId('walkthrough-start'));
   await waitFor(() => expect(screen.getByTestId('positioning-hint')).toBeTruthy());
   return user;
 }

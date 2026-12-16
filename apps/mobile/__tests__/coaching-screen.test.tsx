@@ -170,6 +170,9 @@ async function reachCoaching() {
   await renderWithProviders(<ExerciseScreen />);
   await waitFor(() => expect(screen.getByTestId('pain-before')).toBeTruthy());
   await user.press(screen.getByTestId('pain-skip'));
+  // Pain check → "How to do it" walkthrough → camera.
+  await waitFor(() => expect(screen.getByTestId('exercise-walkthrough')).toBeTruthy());
+  await user.press(screen.getByTestId('walkthrough-start'));
   // First frame: positioning gate flips ready → coaching.
   await feedFrames([frameAt(0)]);
   await waitFor(() => expect(screen.getByTestId('rep-counter')).toBeTruthy());
@@ -336,6 +339,11 @@ describe('coaching screen — guided mode', () => {
     await renderWithProviders(<ExerciseScreen />);
     await waitFor(() => expect(screen.getByTestId('pain-before')).toBeTruthy());
     await user.press(screen.getByTestId('pain-skip'));
+    // Pain check → "How to do it" walkthrough → camera.
+    await waitFor(() => expect(screen.getByTestId('exercise-walkthrough')).toBeTruthy());
+    // The walkthrough read its first step aloud; count only the timer's speech.
+    jest.mocked(Speech.speak).mockClear();
+    await user.press(screen.getByTestId('walkthrough-start'));
 
     // Guided skips positioning → coaching shows the interval panel.
     await waitFor(() => expect(screen.getByTestId('guided-panel')).toBeTruthy());

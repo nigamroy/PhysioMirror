@@ -83,7 +83,12 @@ The developer menu is the primary verification path.
    - Deny → the screen shows a permission message with a **Grant** button
      and a **Back** button; no crash, no black screen.
    - Grant → camera preview appears.
-3. **Positioning phase** (starts on the **front** camera — prop the phone
+3. **"How to do it" walkthrough** (after the pain step): the exercise's
+   step pictures loop ~1 s each while every numbered step is read aloud,
+   then "Now stand in front of the camera…". **I'm ready — start** skips
+   ahead; **Hear it again** restarts the narration. Voice off in Settings →
+   no narration, manual start only.
+4. **Positioning phase** (starts on the **front** camera — prop the phone
    upright and stand ~2 m away for full-body exercises): a banner at the top reads the current
    positioning instruction (e.g. "Step back so your whole body is
    visible"). The same instruction is **spoken** when it changes and
@@ -91,19 +96,19 @@ The developer menu is the primary verification path.
    "Step in front of the camera so it can see you". Move until the
    assessment reports ready — the app says "Good, you're in position…",
    the session starts automatically and the banner clears.
-4. **Skeleton overlay**: all 33 landmarks + bone connections drawn on
+5. **Skeleton overlay**: all 33 landmarks + bone connections drawn on
    the preview. The primary tracked joint is coloured:
    - **Green** — inside the prescribed angle range.
    - **Amber** — form issue (e.g. secondary joint off, tracking lost).
    - **Red** — safety violation (angle beyond limits, too fast).
      Colour persists ~1.5 s after the violation clears, then returns to
      green.
-5. **Rep counter**: increments once per completed rep (`n/target`).
+6. **Rep counter**: increments once per completed rep (`n/target`).
    Deliberately jitter at the threshold — no double counts.
-6. **Feedback banner**: latest cue appears at the bottom of the stage —
+7. **Feedback banner**: latest cue appears at the bottom of the stage —
    red for safety, amber for form, blue for progress — and auto-clears
    after ~3 s.
-7. **Completion**: at the rep target the session ends, a summary card
+8. **Completion**: at the rep target the session ends, a summary card
    shows completed/target reps and peak angle, and the session is
    uploaded (`Uploading…` → `Uploaded`). With the backend unreachable,
    `Upload failed` shows instead — the session itself still completes.

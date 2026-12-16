@@ -81,6 +81,8 @@ import { MediaPipeLiveSource } from '../../../pose/MediaPipeLiveSource';
 import type { PoseSource } from '../../../pose/PoseSource';
 import { ReplaySource } from '../../../pose/ReplaySource';
 import { VoiceCueEngine, voiceLanguageTag } from '../../../voice/CoachVoice';
+import { ExerciseWalkthrough } from '../../../components/ExerciseWalkthrough';
+import { isExerciseId } from '../../../lib/exerciseInstructions';
 import { PositioningPrompter } from '../../../voice/positioningPrompter';
 
 /** How long a coaching banner stays on screen. */
@@ -137,7 +139,14 @@ interface Resolution {
  * is folded into the session upload's summary blob, so the upload stays
  * queued (durable, un-sent) until the step resolves or the screen unmounts.
  */
-type Phase = 'pain-before' | 'positioning' | 'coaching' | 'difficulty' | 'pain-after' | 'done';
+type Phase =
+  | 'pain-before'
+  | 'walkthrough'
+  | 'positioning'
+  | 'coaching'
+  | 'difficulty'
+  | 'pain-after'
+  | 'done';
 
 /** Upload status for the finished session (via the offline outbox). */
 type UploadState = 'idle' | 'syncing' | 'synced' | 'pending';
@@ -358,6 +367,12 @@ export default function ExerciseScreen() {
   // Guided/timer mode (D7): isometric exercises run an interval countdown
   // instead of camera scoring — no rep claims, no fault cues.
   const isGuided = definition?.guided === true;
+  // Guided exercises have no camera scoring — they skip the positioning
+  // gate and go straight to the interval timer.
+  const afterWalkthrough: Phase = isGuided ? 'coaching' : 'positioning';
+  /** Exercise with bundled step pictures + copy → show the walkthrough. */
+  const walkthroughId = definition && isExerciseId(definition.id) ? definition.id : null;
+  const afterPainBefore: Phase = walkthroughId ? 'walkthrough' : afterWalkthrough;
 
   // Replay mode skips pain prompts and the positioning gate — a recorded
   // fixture is dev-only and produces no server-side records.
@@ -472,6 +487,8 @@ export default function ExerciseScreen() {
   const [guidedDone, setGuidedDone] = useState(0);
   /** "Larger text" preset — scales the session-critical surfaces ~1.25×. */
   const [largeText, setLargeText] = useState(false);
+  /** Voice prefs as render state (the refs feed callbacks; render can't read refs). */
+  const [voicePrefs, setVoicePrefs] = useState({ enabled: true, rate: 1 });
 
   const device = useCameraDevice(cameraPosition);
   const { hasPermission, requestPermission, canRequestPermission } = useCameraPermission();
@@ -505,6 +522,7 @@ export default function ExerciseScreen() {
       voiceRateRef.current = VOICE_RATE_SPEEDS[prefs.voiceRate];
       setPoseVariant(prefs.poseModelVariant);
       setLargeText(prefs.largeText);
+      setVoicePrefs({ enabled: prefs.voiceCoach, rate: VOICE_RATE_SPEEDS[prefs.voiceRate] });
     });
     return () => {
       cancelled = true;
@@ -745,9 +763,7 @@ export default function ExerciseScreen() {
           note,
           location,
         });
-        // Guided exercises have no camera scoring — skip the positioning
-        // gate and go straight to the interval timer.
-        setPhaseBoth(isGuided ? 'coaching' : 'positioning');
+        setPhaseBoth(afterPainBefore);
         return;
       }
       setPainAfter(score);
@@ -770,7 +786,7 @@ export default function ExerciseScreen() {
       });
       setPhaseBoth('done');
     },
-    [setPhaseBoth, isGuided],
+    [setPhaseBoth, afterPainBefore],
   );
 
   /** Pause/resume coaching: frames are dropped in onPoseFrame, the rest
@@ -1229,6 +1245,29 @@ export default function ExerciseScreen() {
     );
   }
 
+  // "How to do it" walkthrough — step pictures + every step read aloud,
+  // between the pain check and the camera.
+  if (phase === 'walkthrough' && walkthroughId) {
+    return (
+      <Screen>
+        <Text className="mt-2 text-xl font-bold text-slate-900">{displayName}</Text>
+        <View className="mt-4">
+          <ExerciseWalkthrough
+            exerciseId={walkthroughId}
+            languageTag={voiceLanguageTag(i18n.language)}
+            rate={voicePrefs.rate}
+            voiceEnabled={voicePrefs.enabled}
+            onDone={() => setPhaseBoth(afterWalkthrough)}
+          />
+        </View>
+        <View className="mt-3">
+          <PrimaryButton label={t('common.back')} variant="ghost" onPress={() => router.back()} />
+        </View>
+        <DisclaimerBanner />
+      </Screen>
+    );
+  }
+
   // Pain-entry steps (live mode only) — full-screen before the camera work.
   if (phase === 'pain-before' || phase === 'pain-after') {
     const timing = phase === 'pain-before' ? 'before' : 'after';
@@ -1240,9 +1279,7 @@ export default function ExerciseScreen() {
             testID={`pain-${timing}`}
             titleKey={timing === 'before' ? 'pain.beforeTitle' : 'pain.afterTitle'}
             onSubmit={(score, note, location) => submitPain(timing, score, note, location)}
-            onSkip={() =>
-              setPhaseBoth(timing === 'before' ? (isGuided ? 'coaching' : 'positioning') : 'done')
-            }
+            onSkip={() => setPhaseBoth(timing === 'before' ? afterPainBefore : 'done')}
           />
         </View>
         <View className="mt-3">

@@ -57,6 +57,8 @@ describes the system shape and the rules that every phase must preserve.
 
 ## Data flow — a live exercise session
 
+0. After the pain check, `ExerciseWalkthrough` shows the step pictures
+   (~1 s each) and reads each `instructions.<id>.stepN` aloud before the camera.
 1. App loads the patient's plan item (exercise definition + clinician-set
    parameter overrides).
 2. `PositioningCheck` confirms required landmarks are visible/stable (engine default 1 s;

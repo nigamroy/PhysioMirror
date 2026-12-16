@@ -72,6 +72,8 @@ A working, end-to-end research prototype — the code in this repository:
 - Camera controls: torch, front/back flip, pause/resume, end session. Sessions
   start on the **front** camera (the patient sees the screen; ~2 m for full body)
   and analyse the full-width 4:3 frame
+- "How to do it" walkthrough before each session: step pictures (~1 s each)
+  with every step read aloud in the app language
 - Positioning gate with a full-body silhouette guide and directional hints,
   spoken aloud (repeated while unresolved; "step into view" when no one is seen)
 - Guided (timer-based) isometric exercises alongside camera-scored ones
