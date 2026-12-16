@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Platform, StyleProp, ViewStyle } from 'react-native';
 import {
   Camera,
@@ -18,15 +18,16 @@ import { LIVE_FRAME_INTERVAL_MS, type MediaPipeLiveSource } from '../pose/MediaP
 const MAX_FRAME_INTERVAL_MS = 200;
 
 /**
- * Android's `detectPose` passes `imageInfo.rotationDegrees` to MediaPipe's
- * `ImageProcessingOptions`, so inference runs on the rotated (upright)
- * image and landmarks normalize to ITS dims — a ±90° frame
- * (`orientation` 'left'/'right') means the effective width/height are
- * swapped. iOS builds `MPImage(sampleBuffer:)` with the default `.up`
- * orientation — no rotation — so landmarks normalize to the raw buffer
- * dims. Doc: https://developers.google.com/edge/api/mediapipe/swift/vision/Classes/MPImage
- * (`ImageProcessingOptions.rotation` behaves the same on Android —
- * inference runs on a rotated copy, per the pose_landmarker Android guide).
+ * Android's `detectPose` rotates the bitmap upright by
+ * `imageInfo.rotationDegrees` BEFORE inference, so landmarks normalize to
+ * the upright image's dims — a ±90° frame (`orientation` 'left'/'right')
+ * means the effective width/height are the buffer's swapped. (Passing the
+ * rotation through `ImageProcessingOptions` instead would NOT do this:
+ * MediaPipe returns "unrotated and uncropped input image" coordinates —
+ * https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/cc/vision/pose_landmarker/pose_landmarker_graph.cc.)
+ * iOS builds `MPImage(sampleBuffer:)` with the default `.up` orientation —
+ * no rotation — so landmarks normalize to the raw buffer dims.
+ * Doc: https://developers.google.com/edge/api/mediapipe/swift/vision/Classes/MPImage
  */
 const SWAP_FOR_LANDMARK_DIMS = Platform.OS === 'android';
 
@@ -118,6 +119,17 @@ export function LivePoseCamera({
   onReady,
   style,
 }: LivePoseCameraProps) {
+  // Callbacks live in refs: callers pass inline arrows, and keying the
+  // landmarker on them rebuilt the native MediaPipe graph on every parent
+  // render (several times a second during coaching), resetting VIDEO-mode
+  // tracking and the worklet throttle each time.
+  const onPluginErrorRef = useRef(onPluginError);
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onPluginErrorRef.current = onPluginError;
+    onReadyRef.current = onReady;
+  }, [onPluginError, onReady]);
+
   // Create the native detector once per source. Failure (module not
   // linked / .task missing) is surfaced via onPluginError so the screen
   // can fall back to replay or show a message.
@@ -126,17 +138,17 @@ export function LivePoseCamera({
       return source.createLandmarker();
     } catch (error) {
       // onPluginError sets parent state — deferring out of render.
-      setTimeout(() => onPluginError?.(error), 0);
+      setTimeout(() => onPluginErrorRef.current?.(error), 0);
       return null;
     }
-  }, [source, onPluginError]);
+  }, [source]);
 
   // Release the native landmarker eagerly on unmount/source swap — the GC
   // would eventually dispose the hybrid object anyway, but back-navigation
   // shouldn't wait on that.
   useEffect(() => {
     if (!landmarker) return;
-    onReady?.();
+    onReadyRef.current?.();
     return () => {
       try {
         landmarker.dispose();
@@ -144,7 +156,7 @@ export function LivePoseCamera({
         // already released — ignore
       }
     };
-  }, [landmarker, onReady]);
+  }, [landmarker]);
 
   const throttle = useMemo<FramePipelineState>(
     () => ({ lastMs: 0, intervalMs: LIVE_FRAME_INTERVAL_MS, detectAvgMs: 0, errorReported: false }),
@@ -169,12 +181,9 @@ export function LivePoseCamera({
     },
     [pending, ingest],
   );
-  const reportError = useCallback(
-    (error: unknown) => {
-      onPluginError?.(error);
-    },
-    [onPluginError],
-  );
+  const reportError = useCallback((error: unknown) => {
+    onPluginErrorRef.current?.(error);
+  }, []);
 
   const frameOutput = useFrameOutput({
     // RGB keeps the native ImageProxy→Bitmap path single-copy (the

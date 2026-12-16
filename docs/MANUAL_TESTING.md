@@ -133,6 +133,15 @@ delegate)`.
   physical device yet** — the first device run must validate:
   `detectPose` returns 33 landmarks, GPU delegate initialises (logcat
   `HybridPoseLandmarker`), and frames flow at ~15 fps.
+- **Orientation / overlay check** (fix from 2026-12-16, not yet
+  device-verified): stand upright facing the phone held portrait, then
+  run `adb logcat -s HybridPoseLandmarker`. The one `first pose:` line
+  per detector must show `upright=` with width < height, hip (23/24)
+  `y` < knee (25/26) `y` < ankle (27/28) `y`, and visibilities `v=`
+  above 0. Expected `Creating PoseLandmarker` once per session, not
+  repeatedly (repeats = detector being rebuilt). On screen, the skeleton
+  must sit on the body, including at the left/right edges (the overlay
+  maps through the preview's cover crop).
 - If the landmarker fails to create (model missing, module not linked)
   the screen shows the red "model missing" banner over the stage instead
   of crashing.

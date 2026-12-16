@@ -161,6 +161,27 @@ export function angleArcTone(
 const ARC_TONE_COLOR = { ok: ARC_OK, warn: ARC_WARN, violation: ARC_VIOLATION } as const;
 
 /**
+ * Normalized-landmark → view-pixel mapping for an image shown with
+ * "cover" scaling (VisionCamera's default preview `resizeMode`, CameraX
+ * `FILL_CENTER`): the image is scaled to fill the view and the overflow
+ * is cropped equally on both sides. Pixel = norm × image × scale − offset.
+ * With an image the same aspect as the view this is the identity fill.
+ */
+export function coverTransform(
+  imageWidth: number,
+  imageHeight: number,
+  viewWidth: number,
+  viewHeight: number,
+): { scale: number; offsetX: number; offsetY: number } {
+  const scale = Math.max(viewWidth / imageWidth, viewHeight / imageHeight);
+  return {
+    scale,
+    offsetX: (imageWidth * scale - viewWidth) / 2,
+    offsetY: (imageHeight * scale - viewHeight) / 2,
+  };
+}
+
+/**
  * Skeleton overlay: 33 landmarks + bone connections drawn over the
  * camera preview (or the dark replay backdrop). The primary/secondary
  * joints are coloured green=in-range, amber=form issue, red=safety, and
@@ -237,9 +258,21 @@ export function PoseOverlay({
 
   if (!effective || width <= 0 || height <= 0) return null;
 
+  // Live frames are drawn under the camera preview, which cover-crops the
+  // frame to the view — map through the same crop or the skeleton drifts
+  // off the body. Replay/controlled landmarks carry no image size and
+  // fill the box directly (identity transform).
+  const image =
+    landmarks === undefined && liveFrame?.imageSize != null
+      ? liveFrame.imageSize
+      : { width, height };
+  const cover = coverTransform(image.width, image.height, width, height);
   const px = (i: number) => {
     const l = effective[i];
-    return { x: (mirrored ? 1 - l.x : l.x) * width, y: l.y * height };
+    return {
+      x: (mirrored ? 1 - l.x : l.x) * image.width * cover.scale - cover.offsetX,
+      y: l.y * image.height * cover.scale - cover.offsetY,
+    };
   };
   const shown = (i: number) => effective[i].visibility >= MIN_VISIBILITY;
 
