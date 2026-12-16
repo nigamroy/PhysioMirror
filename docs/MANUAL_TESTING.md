@@ -85,8 +85,11 @@ The developer menu is the primary verification path.
    - Grant → camera preview appears.
 3. **Positioning phase**: a banner at the top reads the current
    positioning instruction (e.g. "Step back so your whole body is
-   visible"). Move until the assessment reports ready — the session
-   starts automatically and the banner clears.
+   visible"). The same instruction is **spoken** when it changes and
+   repeated every 6 s while unresolved; with nobody in view the app says
+   "Step in front of the camera so it can see you". Move until the
+   assessment reports ready — the app says "Good, you're in position…",
+   the session starts automatically and the banner clears.
 4. **Skeleton overlay**: all 33 landmarks + bone connections drawn on
    the preview. The primary tracked joint is coloured:
    - **Green** — inside the prescribed angle range.

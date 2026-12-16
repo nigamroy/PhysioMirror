@@ -195,6 +195,21 @@ describe('exercise camera screen', () => {
     expect(screen.getByTestId('plugin-error')).toBeTruthy();
   });
 
+  test('positioning speaks its guidance (nobody in view yet → step into view)', async () => {
+    const Speech = jest.requireMock<{ speak: jest.Mock }>('expo-speech');
+    Speech.speak.mockClear();
+    await reachPositioning();
+
+    await waitFor(
+      () =>
+        expect(Speech.speak).toHaveBeenCalledWith(
+          'Step in front of the camera so it can see you',
+          expect.anything(),
+        ),
+      { timeout: 3000 },
+    );
+  });
+
   test('torch toggle drives the Camera torchMode prop', async () => {
     const user = await reachPositioning();
 

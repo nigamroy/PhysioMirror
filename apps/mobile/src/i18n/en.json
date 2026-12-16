@@ -187,10 +187,12 @@
     "face_camera": "Face the camera",
     "level_shoulders": "Level your shoulders",
     "hold_still": "Hold still…",
-    "ready": "Ready!"
+    "ready": "Ready!",
+    "step_into_view": "Step in front of the camera so it can see you"
   },
   "voice": {
-    "repCount": "{{count}}"
+    "repCount": "{{count}}",
+    "positioningReady": "Good, you're in position. Start the exercise now."
   },
   "tracking": {
     "lostTitle": "Can't see you clearly",

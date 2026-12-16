@@ -187,10 +187,12 @@
     "face_camera": "कैमरे की ओर मुख करें",
     "level_shoulders": "कंधों को सीधा रखें",
     "hold_still": "स्थिर रहें…",
-    "ready": "तैयार!"
+    "ready": "तैयार!",
+    "step_into_view": "कैमरे के सामने आएं ताकि वह आपको देख सके"
   },
   "voice": {
-    "repCount": "{{count}}"
+    "repCount": "{{count}}",
+    "positioningReady": "बढ़िया, आप सही जगह पर हैं। अब व्यायाम शुरू करें।"
   },
   "tracking": {
     "lostTitle": "आप साफ़ दिखाई नहीं दे रहे",
