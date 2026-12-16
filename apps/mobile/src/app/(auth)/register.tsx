@@ -67,6 +67,7 @@ export default function RegisterScreen() {
           value={password}
           onChangeText={setPassword}
           secureTextEntry
+          hint={t('auth.passwordHint')}
         />
 
         <Text className="mb-1.5 text-sm font-medium text-slate-700">{t('auth.roleLabel')}</Text>

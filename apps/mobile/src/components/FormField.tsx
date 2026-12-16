@@ -9,6 +9,8 @@ interface FormFieldProps {
   keyboardType?: KeyboardTypeOptions;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   testID?: string;
+  /** Persistent helper line under the input (e.g. a format requirement). */
+  hint?: string;
 }
 
 /** Labelled text input matching the app's card styling. */
@@ -21,6 +23,7 @@ export function FormField({
   keyboardType,
   autoCapitalize = 'none',
   testID,
+  hint,
 }: FormFieldProps) {
   return (
     <View className="mb-4">
@@ -38,6 +41,7 @@ export function FormField({
         autoCapitalize={autoCapitalize}
         autoCorrect={false}
       />
+      {hint ? <Text className="mt-1 text-sm text-slate-500">{hint}</Text> : null}
     </View>
   );
 }

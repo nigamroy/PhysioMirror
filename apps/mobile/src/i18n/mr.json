@@ -29,6 +29,7 @@
   "auth": {
     "email": "ईमेल",
     "password": "पासवर्ड",
+    "passwordHint": "किमान 8 अक्षरे",
     "phone": "फोन (ऐच्छिक)",
     "loginTitle": "साइन इन",
     "loginSubmit": "साइन इन",
