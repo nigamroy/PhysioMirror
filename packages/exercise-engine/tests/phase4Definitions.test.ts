@@ -353,24 +353,20 @@ describe('Phase-4 definitions — fault path', () => {
     expect(ticks.at(-1)?.repCount).toBe(0);
   });
 
-  it('calf_raise: foot rolling in emits cr_inversion; rep counts with faults', () => {
+  it('calf_raise: a straight foot (heel and toe in line, front view) is not cued', () => {
+    // Device test 2026-12-16: the old cr_inversion band (0.1–0.35 heel→toe x
+    // offset) only passed a turned-out foot, so a correct foot pointing at
+    // the camera (offset ≈ 0) was cued on every rep. footShiftX -0.06 puts
+    // the toe straight in line with the heel.
     const { ticks, summary } = replay(
       CALF_RAISE,
-      [
-        ...hold(0, 20),
-        ...ramp(0, 1, 20),
-        ...hold(1, 15),
-        ...hold(2, 30), // foot rolls — hold timer pauses
-        ...hold(1, 55), // corrected — finishes the hold
-        ...ramp(1, 0, 20),
-        ...hold(0, 15),
-      ],
-      (mode, ts) => crFrame(mode === 0 ? 0 : 0.05, ts, mode === 2 ? -0.05 : 0),
+      [...hold(0, 20), ...ramp(0, 1, 20), ...hold(1, 70), ...ramp(1, 0, 20), ...hold(0, 15)],
+      (mode, ts) => crFrame(mode === 0 ? 0 : 0.05, ts, -0.06),
     );
-    expect(summary.faults?.some((f) => f.constraintId === 'cr_inversion')).toBe(true);
+    expect(summary.faults?.some((f) => f.constraintId === 'cr_inversion') ?? false).toBe(false);
     const score = ticks.find((t) => t.repScore !== undefined)?.repScore;
     expect(score?.counted).toBe(true);
-    expect(score?.faultCount).toBe(1);
+    expect(score?.faultCount).toBe(0);
   });
 
   it('shoulder_external_rotation: elbow drift emits ser_elbow_drift; rep counts with faults', () => {

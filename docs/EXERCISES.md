@@ -127,8 +127,9 @@ degrees — the placeholder-marker comment in each file says so.
 - **View:** front, standing. **Signal:** heel-vs-toe `deltaY` in torso
   lengths (`increasing: true`, 1.5 s hold). **NOISE-FLOOR-GATED** — may be
   demoted to guided-only if P2 data shows heel jitter > ~0.03 torso-lengths.
-- **Constraints:** `cr_knee_bend` (blocks hold), `cr_inversion` (heel↔toe
-  `deltaX` roll proxy, blocks hold), `cr_rise`.
+- **Constraints:** `cr_knee_bend` (blocks hold), `cr_rise`. (`cr_inversion`
+  was removed 2026-12-16: its heel↔toe `deltaX` band only passed a turned-out
+  foot, so a correct front-view foot was cued every rep on device.)
 
 ### 10. Shoulder external rotation (`shoulder_external_rotation`)
 
