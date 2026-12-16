@@ -300,6 +300,35 @@ describe('coaching screen — constraint engine surfaces', () => {
   });
 });
 
+describe('coaching screen — spoken movement prompts', () => {
+  test('after the ready announcement, each rep starts with the exercise-specific go prompt', async () => {
+    const user = userEvent.setup();
+    const view = await renderWithProviders(<ExerciseScreen />);
+    await waitFor(() => expect(screen.getByTestId('pain-before')).toBeTruthy());
+    await user.press(screen.getByTestId('pain-skip'));
+    await waitFor(() => expect(screen.getByTestId('exercise-walkthrough')).toBeTruthy());
+    await user.press(screen.getByTestId('walkthrough-start'));
+    jest.mocked(Speech.speak).mockClear();
+    await feedFrames([frameAt(0)]); // positioning ready → coaching
+    await waitFor(() => expect(screen.getByTestId('rep-counter')).toBeTruthy());
+
+    const ready = jest.mocked(Speech.speak).mock.calls[0];
+    expect(ready?.[0]).toMatch(/in position/i);
+
+    // Wait out the voice engine's 1.5 s gap between utterances, then the
+    // first coaching tick (state idle) speaks its prompt immediately.
+    await act(() => new Promise((r) => setTimeout(r, 1600)));
+    await feedFrames([frameAt(100)]);
+    expect(Speech.speak).toHaveBeenCalledWith(
+      'Straighten your knee and lift your foot',
+      expect.anything(),
+    );
+    // Real-time waits above: unmount explicitly so this screen's intervals
+    // can't keep running into the next test.
+    await view.unmount();
+  });
+});
+
 describe('coaching screen — guided mode', () => {
   const GUIDED_PLAN = {
     ...ACTIVE_PLAN,

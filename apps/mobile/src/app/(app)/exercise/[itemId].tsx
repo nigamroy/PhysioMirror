@@ -84,6 +84,7 @@ import { VoiceCueEngine, voiceLanguageTag } from '../../../voice/CoachVoice';
 import { ExerciseWalkthrough } from '../../../components/ExerciseWalkthrough';
 import { isExerciseId } from '../../../lib/exerciseInstructions';
 import { PositioningPrompter } from '../../../voice/positioningPrompter';
+import { RepPhasePrompter } from '../../../voice/repPhasePrompter';
 
 /** How long a coaching banner stays on screen. */
 const BANNER_MS = 3000;
@@ -392,6 +393,8 @@ export default function ExerciseScreen() {
   const bannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bannerKeyRef = useRef(0);
   const voiceRef = useRef<VoiceCueEngine | null>(null);
+  /** Spoken go/hold/back prompts following the rep state machine. */
+  const repPromptRef = useRef<RepPhasePrompter | null>(null);
   /** Resolves to the synced SessionOut (or null when still queued). */
   const sessionSyncRef = useRef<Promise<unknown> | null>(null);
   /** Deferred outbox row id for the session upload (set at finish). */
@@ -1009,6 +1012,23 @@ export default function ExerciseScreen() {
         setHoldBlocked(false);
       }
 
+      // Spoken movement prompts ("Rise up onto your toes" → "Hold it
+      // there" → "Slowly lower your heels"). Silent while tracking is
+      // suspended — the gate's own cue speaks then.
+      const promptKey = repPromptRef.current?.tick({
+        state: result.state,
+        holdRemainingMs: holdShownRef.current,
+        repCount: result.repCount,
+      });
+      if (promptKey && !suspended) {
+        voiceRef.current?.enqueue({
+          type: 'progress',
+          code: 'PHASE_PROMPT',
+          severity: 'info',
+          messageKey: promptKey,
+        });
+      }
+
       // Rest between sets — the engine has no set concept, so a boundary is
       // inferred locally: every `setSize` reps (before the total target) a
       // set just finished and a short advisory rest is shown.
@@ -1108,6 +1128,7 @@ export default function ExerciseScreen() {
     // 0.5 s steady (engine default 1 s) — a tracking-quality gate, not a
     // clinical threshold; the user asked for a near-instant start.
     monitorRef.current = new PositioningMonitor(def, { stableWindowMs: POSITIONING_STABLE_MS });
+    repPromptRef.current = new RepPhasePrompter(def.id, (key) => i18n.exists(key));
     endedRef.current = false;
     holdStartRef.current = null;
     holdLastTsRef.current = null;

@@ -104,6 +104,10 @@ The developer menu is the primary verification path.
      Colour persists ~1.5 s after the violation clears, then returns to
      green.
 6. **Rep counter**: increments once per completed rep (`n/target`).
+   Each rep is voiced: an exercise-specific "go" prompt at rest (e.g. calf
+   raise: "Rise up onto your toes"), "Hold it there" on reaching the target,
+   and the "back" prompt ("Slowly lower your heels") once the plan's hold
+   time has passed — each at most once per rep (`RepPhasePrompter`).
    Deliberately jitter at the threshold — no double counts.
 7. **Feedback banner**: latest cue appears at the bottom of the stage —
    red for safety, amber for form, blue for progress — and auto-clears
