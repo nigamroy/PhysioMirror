@@ -108,6 +108,8 @@ const MIRROR_HINT_MS = 2500;
  */
 const FRAME_WATCHDOG_MS = 1200;
 const FRAME_WATCHDOG_TICK_MS = 400;
+/** How long the user must hold steady before coaching starts. */
+const POSITIONING_STABLE_MS = 500;
 /** How often the spoken positioning guidance is re-evaluated. */
 const POSITIONING_VOICE_TICK_MS = 1000;
 
@@ -1084,7 +1086,9 @@ export default function ExerciseScreen() {
 
     const session = new ExerciseSession(def, { ruleOverrides });
     sessionRef.current = session;
-    monitorRef.current = new PositioningMonitor(def);
+    // 0.5 s steady (engine default 1 s) — a tracking-quality gate, not a
+    // clinical threshold; the user asked for a near-instant start.
+    monitorRef.current = new PositioningMonitor(def, { stableWindowMs: POSITIONING_STABLE_MS });
     endedRef.current = false;
     holdStartRef.current = null;
     holdLastTsRef.current = null;

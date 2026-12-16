@@ -10,8 +10,12 @@
 /** Spoken when no pose has been delivered recently (nobody in view). */
 export const NO_PERSON_KEY = 'positioning.step_into_view';
 
-/** An unresolved instruction is repeated after this long. */
-export const POSITIONING_REPEAT_MS = 6000;
+/**
+ * An unresolved instruction is repeated after this long. 3 s matches the
+ * voice engine's same-cue cooldown (SAME_CUE_COOLDOWN_MS) — anything
+ * shorter would be dropped there anyway.
+ */
+export const POSITIONING_REPEAT_MS = 3000;
 
 export interface PositioningTickInput {
   now: number;

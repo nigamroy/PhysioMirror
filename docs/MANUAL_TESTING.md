@@ -86,7 +86,7 @@ The developer menu is the primary verification path.
 3. **Positioning phase**: a banner at the top reads the current
    positioning instruction (e.g. "Step back so your whole body is
    visible"). The same instruction is **spoken** when it changes and
-   repeated every 6 s while unresolved; with nobody in view the app says
+   repeated every 3 s while unresolved; with nobody in view the app says
    "Step in front of the camera so it can see you". Move until the
    assessment reports ready — the app says "Good, you're in position…",
    the session starts automatically and the banner clears.
