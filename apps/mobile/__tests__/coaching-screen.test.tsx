@@ -279,6 +279,20 @@ describe('coaching screen — constraint engine surfaces', () => {
     expect(screen.queryByTestId('hold-blocked-label')).toBeNull();
   });
 
+  test('the how-far meter fills with the engine progress toward the plan target', async () => {
+    handleFrameSpy.mockImplementation(() => tick({ targetProgress: 0.5 }));
+    await reachCoaching();
+    await feedFrames([frameAt(100)]);
+    await waitFor(() => expect(screen.getByTestId('target-meter')).toBeTruthy());
+    expect(screen.getByTestId('target-meter-fill')).toHaveStyle({ width: '50%' });
+
+    handleFrameSpy.mockImplementation(() => tick({ targetProgress: 1 }));
+    await feedFrames([frameAt(200)]);
+    await waitFor(() =>
+      expect(screen.getByTestId('target-meter-fill')).toHaveStyle({ width: '100%' }),
+    );
+  });
+
   test('escalation shows a dismissible pause suggestion', async () => {
     const user = userEvent.setup();
     handleFrameSpy.mockImplementation(() =>

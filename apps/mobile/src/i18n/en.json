@@ -149,7 +149,9 @@
     "holdBlocked": "Fix form",
     "doneFormNotes": "Form notes recorded: {{count}}",
     "intervalsLabel": "Intervals",
-    "doneIntervals": "{{completed}} of {{target}} intervals"
+    "doneIntervals": "{{completed}} of {{target}} intervals",
+    "howFarLabel": "How far",
+    "targetLabel": "Target"
   },
   "feedback": {
     "safety": {

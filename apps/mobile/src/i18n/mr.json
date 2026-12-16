@@ -149,7 +149,9 @@
     "holdBlocked": "फॉर्म दुरुस्त करा",
     "doneFormNotes": "फॉर्म नोट्स नोंदवले: {{count}}",
     "intervalsLabel": "इंटरव्हल",
-    "doneIntervals": "{{target}} पैकी {{completed}} इंटरव्हल"
+    "doneIntervals": "{{target}} पैकी {{completed}} इंटरव्हल",
+    "howFarLabel": "किती पुढे",
+    "targetLabel": "लक्ष्य"
   },
   "feedback": {
     "safety": {

@@ -38,6 +38,7 @@ import { PreparingCamera } from '../../../components/camera/PreparingCamera';
 import { RepCounter } from '../../../components/camera/RepCounter';
 import { RestBanner } from '../../../components/camera/RestBanner';
 import { StatChip } from '../../../components/camera/StatChip';
+import { TargetMeter } from '../../../components/camera/TargetMeter';
 import { TrackingOverlay } from '../../../components/camera/TrackingOverlay';
 import { DifficultyPrompt } from '../../../components/DifficultyPrompt';
 import { DisclaimerBanner } from '../../../components/DisclaimerBanner';
@@ -442,6 +443,9 @@ export default function ExerciseScreen() {
   const [repCount, setRepCount] = useState(0);
   /** Primary-joint angle for the readout chip — updated ≤5 Hz. */
   const [angleDeg, setAngleDeg] = useState<number | null>(null);
+  /** 0–1 progress toward the plan target, in 5 % steps (re-render budget). */
+  const [targetProgress, setTargetProgress] = useState<number | null>(null);
+  const targetProgressRef = useRef<number | null>(null);
   const [jointStatus, setJointStatus] = useState<JointStatusState>(JOINT_STATUS_OK);
   const [assessment, setAssessment] = useState<PositioningAssessment | null>(null);
   const [banner, setBanner] = useState<Banner | null>(null);
@@ -905,6 +909,12 @@ export default function ExerciseScreen() {
       const session = sessionRef.current;
       if (!session) return;
       const result = session.handleFrame(frame);
+      const tp = result.targetProgress ?? null;
+      const tpStep = tp === null ? null : Math.round(tp * 20) / 20;
+      if (tpStep !== targetProgressRef.current) {
+        targetProgressRef.current = tpStep;
+        setTargetProgress(tpStep);
+      }
 
       // --- tracking gate (P1-T2) -----------------------------------------
       const trk = result.tracking ?? 'tracking';
@@ -1442,7 +1452,41 @@ export default function ExerciseScreen() {
               {topCue}
             </Text>
           ) : null}
+          {phase === 'coaching' && !isGuided && targetProgress !== null ? (
+            <TargetMeter
+              testID="target-meter"
+              progress={targetProgress}
+              label={t('exercise.howFarLabel')}
+              targetLabel={t('exercise.targetLabel')}
+            />
+          ) : null}
         </GlassCard>
+        {/* stats sit up top so the legs/feet stay visible below */}
+        {inSession ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 10 }}>
+            <RepCounter
+              testID="rep-counter"
+              count={isGuided ? guidedDone : repCount}
+              target={repTarget}
+              label={isGuided ? t('exercise.intervalsLabel') : t('exercise.repsLabel')}
+              largeText={largeText}
+            />
+            {!isGuided ? (
+              <StatChip
+                testID="angle-chip"
+                label={t('exercise.angleLabel')}
+                value={angleDeg != null ? `${Math.round(angleDeg)}°` : '—'}
+              />
+            ) : null}
+            {totalSets > 1 && !isGuided ? (
+              <StatChip
+                testID="sets-chip"
+                label={t('plan.sets')}
+                value={`${currentSet}/${totalSets}`}
+              />
+            ) : null}
+          </View>
+        ) : null}
       </View>
 
       {/* positioning-phase silhouette + directional hint chip */}
@@ -1643,31 +1687,6 @@ export default function ExerciseScreen() {
           }}
           pointerEvents="box-none"
         >
-          <View
-            style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginBottom: 14 }}
-          >
-            <RepCounter
-              testID="rep-counter"
-              count={isGuided ? guidedDone : repCount}
-              target={repTarget}
-              label={isGuided ? t('exercise.intervalsLabel') : t('exercise.repsLabel')}
-              largeText={largeText}
-            />
-            {!isGuided ? (
-              <StatChip
-                testID="angle-chip"
-                label={t('exercise.angleLabel')}
-                value={angleDeg != null ? `${Math.round(angleDeg)}°` : '—'}
-              />
-            ) : null}
-            {totalSets > 1 && !isGuided ? (
-              <StatChip
-                testID="sets-chip"
-                label={t('plan.sets')}
-                value={`${currentSet}/${totalSets}`}
-              />
-            ) : null}
-          </View>
           <CameraControls
             torchOn={torchMode === 'on'}
             torchSupported={!!device?.hasTorch}
