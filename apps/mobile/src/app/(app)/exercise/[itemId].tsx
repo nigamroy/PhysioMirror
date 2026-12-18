@@ -81,6 +81,7 @@ import { MediaPipeLiveSource } from '../../../pose/MediaPipeLiveSource';
 import type { PoseSource } from '../../../pose/PoseSource';
 import { ReplaySource } from '../../../pose/ReplaySource';
 import { VoiceCueEngine, voiceLanguageTag } from '../../../voice/CoachVoice';
+import { PositioningPrompter } from '../../../voice/positioningPrompter';
 
 /** How long a coaching banner stays on screen. */
 const BANNER_MS = 3000;
@@ -107,6 +108,10 @@ const MIRROR_HINT_MS = 2500;
  */
 const FRAME_WATCHDOG_MS = 1200;
 const FRAME_WATCHDOG_TICK_MS = 400;
+/** How long the user must hold steady before coaching starts. */
+const POSITIONING_STABLE_MS = 500;
+/** How often the spoken positioning guidance is re-evaluated. */
+const POSITIONING_VOICE_TICK_MS = 1000;
 
 /** Fallback work/rest interval lengths for guided isometrics (seconds). */
 const GUIDED_WORK_SEC = 5;
@@ -545,6 +550,32 @@ export default function ExerciseScreen() {
     return () => clearInterval(id);
   }, [phase, isGuided]);
 
+  // Spoken positioning guidance: the gate's instructions were text-only, so a
+  // user facing a back camera (screen turned away) got no guidance at all.
+  // Also covers "nobody in view", which emits no frames to react to.
+  useEffect(() => {
+    if (phase !== 'positioning') return;
+    const prompter = new PositioningPrompter(FRAME_WATCHDOG_MS);
+    const id = setInterval(() => {
+      if (pausedRef.current || endedRef.current) return;
+      const a = assessmentRef.current;
+      const key = prompter.tick({
+        now: Date.now(),
+        lastFrameAt: lastFrameAtRef.current,
+        instructionKey: a?.ready ? undefined : a?.instructionKey,
+      });
+      if (key) {
+        voiceRef.current?.enqueue({
+          type: 'progress',
+          code: 'POSITIONING',
+          severity: 'info',
+          messageKey: key,
+        });
+      }
+    }, POSITIONING_VOICE_TICK_MS);
+    return () => clearInterval(id);
+  }, [phase]);
+
   const setPhaseBoth = useCallback(
     (next: Phase) => {
       phaseRef.current = next;
@@ -834,6 +865,12 @@ export default function ExerciseScreen() {
           prev?.ready === a.ready && prev?.instructionKey === a.instructionKey ? prev : a,
         );
         if (a.ready) {
+          voiceRef.current?.enqueue({
+            type: 'progress',
+            code: 'POSITIONING_READY',
+            severity: 'info',
+            messageKey: 'voice.positioningReady',
+          });
           sessionRef.current?.start();
           setPhaseBoth('coaching');
         }
@@ -1049,7 +1086,9 @@ export default function ExerciseScreen() {
 
     const session = new ExerciseSession(def, { ruleOverrides });
     sessionRef.current = session;
-    monitorRef.current = new PositioningMonitor(def);
+    // 0.5 s steady (engine default 1 s) — a tracking-quality gate, not a
+    // clinical threshold; the user asked for a near-instant start.
+    monitorRef.current = new PositioningMonitor(def, { stableWindowMs: POSITIONING_STABLE_MS });
     endedRef.current = false;
     holdStartRef.current = null;
     holdLastTsRef.current = null;

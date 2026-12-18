@@ -170,6 +170,14 @@ async function reachCoaching() {
   // First frame: positioning gate flips ready → coaching.
   await feedFrames([frameAt(0)]);
   await waitFor(() => expect(screen.getByTestId('rep-counter')).toBeTruthy());
+  // The gate flipping ready is announced aloud; clear it so each test
+  // counts only the coaching-phase speech it is about.
+  expect(Speech.speak).toHaveBeenCalledWith(
+    "Good, you're in position. Start the exercise now.",
+    expect.anything(),
+  );
+  jest.mocked(Speech.speak).mockClear();
+  jest.mocked(Speech.stop).mockClear();
   return user;
 }
 

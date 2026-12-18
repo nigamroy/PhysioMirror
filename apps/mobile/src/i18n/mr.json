@@ -188,10 +188,12 @@
     "face_camera": "कॅमेऱ्याकडे तोंड करा",
     "level_shoulders": "खांदे सरळ ठेवा",
     "hold_still": "स्थिर राहा…",
-    "ready": "तयार!"
+    "ready": "तयार!",
+    "step_into_view": "कॅमेऱ्याला तुम्ही दिसाल असे समोर या"
   },
   "voice": {
-    "repCount": "{{count}}"
+    "repCount": "{{count}}",
+    "positioningReady": "छान, तुम्ही योग्य जागी आहात. आता व्यायाम सुरू करा."
   },
   "tracking": {
     "lostTitle": "तुम्ही स्पष्ट दिसत नाही",

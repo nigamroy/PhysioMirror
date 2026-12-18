@@ -59,8 +59,11 @@ describes the system shape and the rules that every phase must preserve.
 
 1. App loads the patient's plan item (exercise definition + clinician-set
    parameter overrides).
-2. `PositioningCheck` confirms required landmarks are visible/stable (1 s)
-   and produces corrective instructions otherwise.
+2. `PositioningCheck` confirms required landmarks are visible/stable (engine default 1 s;
+   the app passes 0.5 s)
+   and produces corrective instructions otherwise — shown on screen and
+   spoken via `PositioningPrompter` (`src/voice/positioningPrompter.ts`),
+   since a back-camera user cannot see the screen.
 3. Each `PoseFrame` → aspect-ratio correction (`correctFrame` — MediaPipe
    normalizes x by width and y by height, so all engine math runs on
    `CorrectedFrame`s; raw frames fail typecheck) → tracking gate
