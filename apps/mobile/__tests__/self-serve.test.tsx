@@ -330,3 +330,10 @@ test('self_user home shows the self-serve empty-plan copy', async () => {
 
   expect(await screen.findByText(/add exercises from the library/)).toBeTruthy();
 });
+
+test('registration tells the user the password minimum instead of a silently disabled button', async () => {
+  await renderWithProviders(<RegisterScreen />, fakeAuth({}));
+
+  expect(screen.getByText('At least 8 characters')).toBeTruthy();
+  expect(screen.getByTestId('register-submit')).toBeDisabled();
+});

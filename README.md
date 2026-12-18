@@ -244,7 +244,10 @@ pnpm --filter @physiomirror/mobile start       # then run the dev client
 ```
 
 Seed users (all passwords `Password123!`): `clinician@`, `patient1@`,
-`patient2@`, `caregiver@`, `admin@` `@rehabcoach.dev`.
+`patient2@`, `caregiver@`, `admin@` `@rehabcoach.dev`. These exist **only in a
+locally seeded database** — not on the live API. With the release APK, create an
+account in the app ("New here? Create an account", password ≥ 8 characters;
+"Personal wellness" can add exercises to its own plan from the Exercise library).
 
 No physical phone? Everything above the `PoseSource` interface works through
 **replay mode**: sign in as a patient → Settings → Developer menu → pick an

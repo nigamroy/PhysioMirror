@@ -107,10 +107,12 @@ API=https://rehabcoach-api.rough-cell-383c.workers.dev
 curl -fsS $API/health            # → {"status":"ok"}
 curl -fsS $API/api/v1/health     # → {"status":"ok"} (DB-backed)
 
-# Authenticated endpoint — login as a seeded user, then call /auth/me:
+# Authenticated endpoint — the seed users are NOT on the live database (login
+# returns 401; checked 2026-12-16), so use an account registered through the app
+# (or POST /api/v1/auth/register), then call /auth/me:
 TOKEN=$(curl -fsS -X POST $API/api/v1/auth/login \
   -H 'content-type: application/json' \
-  -d '{"email":"patient1@rehabcoach.dev","password":"Password123!"}' \
+  -d '{"email":"<your-test-account>","password":"<its-password>"}' \
   | python3 -c 'import sys,json; print(json.load(sys.stdin)["access_token"])')
 curl -fsS $API/api/v1/auth/me -H "authorization: Bearer $TOKEN"
 

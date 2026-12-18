@@ -88,6 +88,10 @@ cd apps/mobile/android && ./gradlew :app:assembleRelease
 ```
 
 Seed users (all `Password123!`): `clinician@`, `patient1@`, `patient2@`, `caregiver@`, `admin@` `@rehabcoach.dev`.
+**Local dev only** — they do not exist on the live API (login returns 401, checked
+2026-12-16), and must not be seeded there (the password is public). On a phone
+against the live API, register in the app (patient / caregiver / Personal wellness;
+password ≥ 8 chars). Clinician accounts are not self-registrable.
 
 ## Architecture
 
