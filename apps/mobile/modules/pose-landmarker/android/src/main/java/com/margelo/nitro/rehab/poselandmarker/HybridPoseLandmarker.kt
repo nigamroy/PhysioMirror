@@ -3,6 +3,7 @@ package com.margelo.nitro.rehab.poselandmarker
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageFormat
+import android.graphics.Matrix
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.YuvImage
@@ -14,7 +15,6 @@ import com.facebook.proguard.annotations.DoNotStrip
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.core.Delegate
-import com.google.mediapipe.tasks.vision.core.ImageProcessingOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
 import com.margelo.nitro.NitroModules
@@ -46,6 +46,10 @@ class HybridPoseLandmarker(
 
   private var landmarker: PoseLandmarker? = null
   private var useGpu = true
+  /** Last timestamp handed to MediaPipe — VIDEO mode rejects non-increasing values. */
+  private var lastTimestampMs = Long.MIN_VALUE
+  /** One diagnostic log line per landmarker (orientation + visibility check on device). */
+  private var loggedFirstPose = false
 
   private fun getOrCreateLandmarker(): PoseLandmarker {
     landmarker?.let { return it }
@@ -90,12 +94,21 @@ class HybridPoseLandmarker(
   override fun detectPose(frame: HybridFrameSpec, timestampMs: Double): Array<PoseLandmark> {
     val imageProxy = (frame as? NativeFrame)?.image
       ?: throw Error("RehabPoseLandmarker: frame is not a VisionCamera NativeFrame")
-    val mpImage = BitmapImageBuilder(imageProxyToBitmap(imageProxy)).build()
-    val processing = ImageProcessingOptions.builder()
-      .setRotationDegrees(imageProxy.imageInfo.rotationDegrees)
-      .build()
+    // Rotate the pixels upright BEFORE inference instead of passing
+    // ImageProcessingOptions.rotationDegrees: MediaPipe returns landmarks in
+    // "the unrotated and uncropped input image coordinates system"
+    // (https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/tasks/cc/vision/pose_landmarker/pose_landmarker_graph.cc),
+    // i.e. the landscape sensor buffer — not the upright frame the app draws
+    // and measures in. An upright input makes the two coordinate spaces equal.
+    val rotation = imageProxy.imageInfo.rotationDegrees
+    val upright = rotateUpright(imageProxyToBitmap(imageProxy), rotation)
+    val mpImage = BitmapImageBuilder(upright).build()
+    // Strictly increasing timestamps: a wall-clock step backwards would make
+    // detectForVideo throw and (below) wrongly demote GPU → CPU for good.
+    val ts = maxOf(timestampMs.toLong(), lastTimestampMs + 1)
+    lastTimestampMs = ts
     val result = try {
-      getOrCreateLandmarker().detectForVideo(mpImage, processing, timestampMs.toLong())
+      getOrCreateLandmarker().detectForVideo(mpImage, ts)
     } catch (e: Exception) {
       // GPU inference can fail at runtime where creation succeeded
       // (broken/partial GL on some emulators and devices). Drop to the
@@ -105,9 +118,18 @@ class HybridPoseLandmarker(
       useGpu = false
       runCatching { landmarker?.close() }
       landmarker = null
-      getOrCreateLandmarker().detectForVideo(mpImage, processing, timestampMs.toLong())
+      lastTimestampMs = Long.MIN_VALUE
+      getOrCreateLandmarker().detectForVideo(mpImage, ts)
     }
     val pose = result.landmarks().firstOrNull() ?: return emptyArray()
+    if (!loggedFirstPose && pose.size > 28) {
+      loggedFirstPose = true
+      val vis = intArrayOf(0, 23, 24, 25, 26, 27, 28).joinToString { i ->
+        "$i:(%.2f,%.2f v=%s)".format(pose[i].x(), pose[i].y(), pose[i].visibility().orElse(-1f))
+      }
+      Log.i(TAG, "first pose: rotation=$rotation buffer=${imageProxy.width}x${imageProxy.height} " +
+        "upright=${upright.width}x${upright.height} gpu=$useGpu landmarks $vis")
+    }
     return Array(pose.size) { i ->
       val lm = pose[i]
       PoseLandmark(
@@ -119,10 +141,26 @@ class HybridPoseLandmarker(
     }
   }
 
+  /** Release the MediaPipe graph (and its GL context) eagerly on JS `dispose()`. */
+  override fun dispose() {
+    runCatching { landmarker?.close() }
+    landmarker = null
+    super.dispose()
+  }
+
   companion object {
     private const val TAG = "HybridPoseLandmarker"
     private const val DEFAULT_VARIANT = "lite"
     private const val MIN_CONFIDENCE = 0.5f
+
+    /** Rotate [src] clockwise by [degrees] (CameraX `rotationDegrees`) to upright. */
+    private fun rotateUpright(src: Bitmap, degrees: Int): Bitmap {
+      if (degrees % 360 == 0) return src
+      val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
+      val rotated = Bitmap.createBitmap(src, 0, 0, src.width, src.height, matrix, false)
+      if (rotated !== src) src.recycle()
+      return rotated
+    }
 
     /**
      * Convert a CameraX [ImageProxy] to a [Bitmap].
