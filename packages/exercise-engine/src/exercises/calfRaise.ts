@@ -4,8 +4,13 @@
  * Rise onto the balls of the feet and lower with control. The primary
  * signal is the heel's vertical offset above the toe marker in torso
  * lengths (heel-y vs toe-y), not a joint angle — ankle plantarflexion is
- * barely visible in a frontal view. An inversion proxy watches the
- * toe-vs-heel horizontal offset collapsing as the foot rolls.
+ * barely visible in a frontal view.
+ *
+ * No foot-rolling (inversion) check: an earlier heel→toe x-offset band
+ * (`cr_inversion`, 0.1–0.35 torso lengths) only passed a turned-out foot, so
+ * a correct foot pointing at the camera (offset ≈ 0) was cued every rep on
+ * device. Rolling is not reliably measurable from the front on the lite
+ * model; any future check needs a per-user baseline and clinician review.
  *
  * NOISE-FLOOR-GATED (P2): heel vertical excursion is near the landmark
  * noise floor on the `lite` bundle. This stays camera-scored for now, but a
@@ -89,22 +94,6 @@ export const CALF_RAISE: ExerciseDefinition = {
       invalidatesRep: false,
       cueKey: 'feedback.form.keep_straight',
       highlightLandmarks: [BLAZEPOSE.LEFT_KNEE],
-    },
-    {
-      // Ankle inversion/eversion proxy — the toe marker drifts toward the
-      // heel in image-x as the foot rolls onto its edge.
-      id: 'cr_inversion',
-      signal: { kind: 'deltaX', a: BLAZEPOSE.LEFT_HEEL, b: BLAZEPOSE.LEFT_FOOT_INDEX },
-      phases: ['lift', 'hold', 'lower'],
-      require: { min: 0.1, max: 0.35 },
-      dwellMs: 250,
-      exitMargin: 0.03,
-      severity: 'warning',
-      category: 'form',
-      blocksHold: true,
-      invalidatesRep: false,
-      cueKey: 'feedback.form.keep_foot_straight',
-      highlightLandmarks: [BLAZEPOSE.LEFT_HEEL, BLAZEPOSE.LEFT_FOOT_INDEX],
     },
     {
       // Rise-height floor while held — the heel must actually leave the
