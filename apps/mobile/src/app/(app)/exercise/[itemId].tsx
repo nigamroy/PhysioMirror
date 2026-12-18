@@ -38,6 +38,7 @@ import { PreparingCamera } from '../../../components/camera/PreparingCamera';
 import { RepCounter } from '../../../components/camera/RepCounter';
 import { RestBanner } from '../../../components/camera/RestBanner';
 import { StatChip } from '../../../components/camera/StatChip';
+import { TargetMeter } from '../../../components/camera/TargetMeter';
 import { TrackingOverlay } from '../../../components/camera/TrackingOverlay';
 import { DifficultyPrompt } from '../../../components/DifficultyPrompt';
 import { DisclaimerBanner } from '../../../components/DisclaimerBanner';
@@ -81,7 +82,10 @@ import { MediaPipeLiveSource } from '../../../pose/MediaPipeLiveSource';
 import type { PoseSource } from '../../../pose/PoseSource';
 import { ReplaySource } from '../../../pose/ReplaySource';
 import { VoiceCueEngine, voiceLanguageTag } from '../../../voice/CoachVoice';
+import { ExerciseWalkthrough } from '../../../components/ExerciseWalkthrough';
+import { isExerciseId } from '../../../lib/exerciseInstructions';
 import { PositioningPrompter } from '../../../voice/positioningPrompter';
+import { RepPhasePrompter } from '../../../voice/repPhasePrompter';
 
 /** How long a coaching banner stays on screen. */
 const BANNER_MS = 3000;
@@ -137,7 +141,14 @@ interface Resolution {
  * is folded into the session upload's summary blob, so the upload stays
  * queued (durable, un-sent) until the step resolves or the screen unmounts.
  */
-type Phase = 'pain-before' | 'positioning' | 'coaching' | 'difficulty' | 'pain-after' | 'done';
+type Phase =
+  | 'pain-before'
+  | 'walkthrough'
+  | 'positioning'
+  | 'coaching'
+  | 'difficulty'
+  | 'pain-after'
+  | 'done';
 
 /** Upload status for the finished session (via the offline outbox). */
 type UploadState = 'idle' | 'syncing' | 'synced' | 'pending';
@@ -358,6 +369,12 @@ export default function ExerciseScreen() {
   // Guided/timer mode (D7): isometric exercises run an interval countdown
   // instead of camera scoring — no rep claims, no fault cues.
   const isGuided = definition?.guided === true;
+  // Guided exercises have no camera scoring — they skip the positioning
+  // gate and go straight to the interval timer.
+  const afterWalkthrough: Phase = isGuided ? 'coaching' : 'positioning';
+  /** Exercise with bundled step pictures + copy → show the walkthrough. */
+  const walkthroughId = definition && isExerciseId(definition.id) ? definition.id : null;
+  const afterPainBefore: Phase = walkthroughId ? 'walkthrough' : afterWalkthrough;
 
   // Replay mode skips pain prompts and the positioning gate — a recorded
   // fixture is dev-only and produces no server-side records.
@@ -377,6 +394,8 @@ export default function ExerciseScreen() {
   const bannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const bannerKeyRef = useRef(0);
   const voiceRef = useRef<VoiceCueEngine | null>(null);
+  /** Spoken go/hold/back prompts following the rep state machine. */
+  const repPromptRef = useRef<RepPhasePrompter | null>(null);
   /** Resolves to the synced SessionOut (or null when still queued). */
   const sessionSyncRef = useRef<Promise<unknown> | null>(null);
   /** Deferred outbox row id for the session upload (set at finish). */
@@ -424,6 +443,9 @@ export default function ExerciseScreen() {
   const [repCount, setRepCount] = useState(0);
   /** Primary-joint angle for the readout chip — updated ≤5 Hz. */
   const [angleDeg, setAngleDeg] = useState<number | null>(null);
+  /** 0–1 progress toward the plan target, in 5 % steps (re-render budget). */
+  const [targetProgress, setTargetProgress] = useState<number | null>(null);
+  const targetProgressRef = useRef<number | null>(null);
   const [jointStatus, setJointStatus] = useState<JointStatusState>(JOINT_STATUS_OK);
   const [assessment, setAssessment] = useState<PositioningAssessment | null>(null);
   const [banner, setBanner] = useState<Banner | null>(null);
@@ -472,6 +494,8 @@ export default function ExerciseScreen() {
   const [guidedDone, setGuidedDone] = useState(0);
   /** "Larger text" preset — scales the session-critical surfaces ~1.25×. */
   const [largeText, setLargeText] = useState(false);
+  /** Voice prefs as render state (the refs feed callbacks; render can't read refs). */
+  const [voicePrefs, setVoicePrefs] = useState({ enabled: true, rate: 1 });
 
   const device = useCameraDevice(cameraPosition);
   const { hasPermission, requestPermission, canRequestPermission } = useCameraPermission();
@@ -505,6 +529,7 @@ export default function ExerciseScreen() {
       voiceRateRef.current = VOICE_RATE_SPEEDS[prefs.voiceRate];
       setPoseVariant(prefs.poseModelVariant);
       setLargeText(prefs.largeText);
+      setVoicePrefs({ enabled: prefs.voiceCoach, rate: VOICE_RATE_SPEEDS[prefs.voiceRate] });
     });
     return () => {
       cancelled = true;
@@ -745,9 +770,7 @@ export default function ExerciseScreen() {
           note,
           location,
         });
-        // Guided exercises have no camera scoring — skip the positioning
-        // gate and go straight to the interval timer.
-        setPhaseBoth(isGuided ? 'coaching' : 'positioning');
+        setPhaseBoth(afterPainBefore);
         return;
       }
       setPainAfter(score);
@@ -770,7 +793,7 @@ export default function ExerciseScreen() {
       });
       setPhaseBoth('done');
     },
-    [setPhaseBoth, isGuided],
+    [setPhaseBoth, afterPainBefore],
   );
 
   /** Pause/resume coaching: frames are dropped in onPoseFrame, the rest
@@ -886,6 +909,12 @@ export default function ExerciseScreen() {
       const session = sessionRef.current;
       if (!session) return;
       const result = session.handleFrame(frame);
+      const tp = result.targetProgress ?? null;
+      const tpStep = tp === null ? null : Math.round(tp * 20) / 20;
+      if (tpStep !== targetProgressRef.current) {
+        targetProgressRef.current = tpStep;
+        setTargetProgress(tpStep);
+      }
 
       // --- tracking gate (P1-T2) -----------------------------------------
       const trk = result.tracking ?? 'tracking';
@@ -993,6 +1022,23 @@ export default function ExerciseScreen() {
         setHoldBlocked(false);
       }
 
+      // Spoken movement prompts ("Rise up onto your toes" → "Hold it
+      // there" → "Slowly lower your heels"). Silent while tracking is
+      // suspended — the gate's own cue speaks then.
+      const promptKey = repPromptRef.current?.tick({
+        state: result.state,
+        holdRemainingMs: holdShownRef.current,
+        repCount: result.repCount,
+      });
+      if (promptKey && !suspended) {
+        voiceRef.current?.enqueue({
+          type: 'progress',
+          code: 'PHASE_PROMPT',
+          severity: 'info',
+          messageKey: promptKey,
+        });
+      }
+
       // Rest between sets — the engine has no set concept, so a boundary is
       // inferred locally: every `setSize` reps (before the total target) a
       // set just finished and a short advisory rest is shown.
@@ -1092,6 +1138,7 @@ export default function ExerciseScreen() {
     // 0.5 s steady (engine default 1 s) — a tracking-quality gate, not a
     // clinical threshold; the user asked for a near-instant start.
     monitorRef.current = new PositioningMonitor(def, { stableWindowMs: POSITIONING_STABLE_MS });
+    repPromptRef.current = new RepPhasePrompter(def.id, (key) => i18n.exists(key));
     endedRef.current = false;
     holdStartRef.current = null;
     holdLastTsRef.current = null;
@@ -1229,6 +1276,29 @@ export default function ExerciseScreen() {
     );
   }
 
+  // "How to do it" walkthrough — step pictures + every step read aloud,
+  // between the pain check and the camera.
+  if (phase === 'walkthrough' && walkthroughId) {
+    return (
+      <Screen>
+        <Text className="mt-2 text-xl font-bold text-slate-900">{displayName}</Text>
+        <View className="mt-4">
+          <ExerciseWalkthrough
+            exerciseId={walkthroughId}
+            languageTag={voiceLanguageTag(i18n.language)}
+            rate={voicePrefs.rate}
+            voiceEnabled={voicePrefs.enabled}
+            onDone={() => setPhaseBoth(afterWalkthrough)}
+          />
+        </View>
+        <View className="mt-3">
+          <PrimaryButton label={t('common.back')} variant="ghost" onPress={() => router.back()} />
+        </View>
+        <DisclaimerBanner />
+      </Screen>
+    );
+  }
+
   // Pain-entry steps (live mode only) — full-screen before the camera work.
   if (phase === 'pain-before' || phase === 'pain-after') {
     const timing = phase === 'pain-before' ? 'before' : 'after';
@@ -1240,9 +1310,7 @@ export default function ExerciseScreen() {
             testID={`pain-${timing}`}
             titleKey={timing === 'before' ? 'pain.beforeTitle' : 'pain.afterTitle'}
             onSubmit={(score, note, location) => submitPain(timing, score, note, location)}
-            onSkip={() =>
-              setPhaseBoth(timing === 'before' ? (isGuided ? 'coaching' : 'positioning') : 'done')
-            }
+            onSkip={() => setPhaseBoth(timing === 'before' ? afterPainBefore : 'done')}
           />
         </View>
         <View className="mt-3">
@@ -1384,7 +1452,41 @@ export default function ExerciseScreen() {
               {topCue}
             </Text>
           ) : null}
+          {phase === 'coaching' && !isGuided && targetProgress !== null ? (
+            <TargetMeter
+              testID="target-meter"
+              progress={targetProgress}
+              label={t('exercise.howFarLabel')}
+              targetLabel={t('exercise.targetLabel')}
+            />
+          ) : null}
         </GlassCard>
+        {/* stats sit up top so the legs/feet stay visible below */}
+        {inSession ? (
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginTop: 10 }}>
+            <RepCounter
+              testID="rep-counter"
+              count={isGuided ? guidedDone : repCount}
+              target={repTarget}
+              label={isGuided ? t('exercise.intervalsLabel') : t('exercise.repsLabel')}
+              largeText={largeText}
+            />
+            {!isGuided ? (
+              <StatChip
+                testID="angle-chip"
+                label={t('exercise.angleLabel')}
+                value={angleDeg != null ? `${Math.round(angleDeg)}°` : '—'}
+              />
+            ) : null}
+            {totalSets > 1 && !isGuided ? (
+              <StatChip
+                testID="sets-chip"
+                label={t('plan.sets')}
+                value={`${currentSet}/${totalSets}`}
+              />
+            ) : null}
+          </View>
+        ) : null}
       </View>
 
       {/* positioning-phase silhouette + directional hint chip */}
@@ -1585,31 +1687,6 @@ export default function ExerciseScreen() {
           }}
           pointerEvents="box-none"
         >
-          <View
-            style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, marginBottom: 14 }}
-          >
-            <RepCounter
-              testID="rep-counter"
-              count={isGuided ? guidedDone : repCount}
-              target={repTarget}
-              label={isGuided ? t('exercise.intervalsLabel') : t('exercise.repsLabel')}
-              largeText={largeText}
-            />
-            {!isGuided ? (
-              <StatChip
-                testID="angle-chip"
-                label={t('exercise.angleLabel')}
-                value={angleDeg != null ? `${Math.round(angleDeg)}°` : '—'}
-              />
-            ) : null}
-            {totalSets > 1 && !isGuided ? (
-              <StatChip
-                testID="sets-chip"
-                label={t('plan.sets')}
-                value={`${currentSet}/${totalSets}`}
-              />
-            ) : null}
-          </View>
           <CameraControls
             torchOn={torchMode === 'on'}
             torchSupported={!!device?.hasTorch}

@@ -150,7 +150,9 @@
     "holdBlocked": "फॉर्म दुरुस्त करा",
     "doneFormNotes": "फॉर्म नोट्स नोंदवले: {{count}}",
     "intervalsLabel": "इंटरव्हल",
-    "doneIntervals": "{{target}} पैकी {{completed}} इंटरव्हल"
+    "doneIntervals": "{{target}} पैकी {{completed}} इंटरव्हल",
+    "howFarLabel": "किती पुढे",
+    "targetLabel": "लक्ष्य"
   },
   "feedback": {
     "safety": {
@@ -772,5 +774,57 @@
     "quality": "गुणवत्ता: {{percent}}%",
     "pain": "वेदना: आधी {{before}} · नंतर {{after}}",
     "duration": "कालावधी: {{duration}}"
+  },
+  "walkthrough": {
+    "title": "कसे करायचे",
+    "ready": "मी तयार आहे — सुरू करा",
+    "replay": "पुन्हा ऐका",
+    "getReady": "आता कॅमेऱ्यासमोर उभे राहा. तुम्ही योग्य जागी आल्यावर मी सांगेन.",
+    "imageLabel": "पायरी चित्र {{step}}"
+  },
+  "phaseCue": {
+    "go": "आता हालचाल सुरू करा",
+    "hold": "तिथेच धरून ठेवा",
+    "back": "आता हळूहळू परत या",
+    "seated_knee_extension": {
+      "go": "गुडघा सरळ करा आणि पाय उचला",
+      "back": "हळूहळू पाय खाली आणा"
+    },
+    "heel_slide": {
+      "go": "टाच आपल्याकडे सरकवा",
+      "back": "हळूहळू पाय परत बाहेर सरकवा"
+    },
+    "straight_leg_raise": {
+      "go": "सरळ पाय वर उचला",
+      "back": "हळूहळू पाय खाली आणा"
+    },
+    "mini_squat": {
+      "go": "गुडघे थोडे वाकवा",
+      "back": "हळूहळू सरळ उभे राहा"
+    },
+    "glute_bridge": {
+      "go": "कंबर वर उचला",
+      "back": "हळूहळू कंबर खाली आणा"
+    },
+    "side_lying_hip_abduction": {
+      "go": "वरचा पाय उचला",
+      "back": "हळूहळू पाय खाली आणा"
+    },
+    "standing_hip_flexion": {
+      "go": "गुडघा वर उचला",
+      "back": "हळूहळू पाय खाली आणा"
+    },
+    "wall_squat": {
+      "go": "भिंतीला टेकून खाली सरका",
+      "back": "हळूहळू परत वर या"
+    },
+    "calf_raise": {
+      "go": "पायाच्या बोटांवर वर उठा",
+      "back": "हळूहळू टाचा खाली आणा"
+    },
+    "shoulder_external_rotation": {
+      "go": "हात बाहेरच्या बाजूला फिरवा",
+      "back": "हळूहळू परत आत आणा"
+    }
   }
 }

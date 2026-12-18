@@ -116,6 +116,28 @@ export interface SessionTick {
   activeFaults?: ActiveFault[];
   /** P1-T6: set on the frame a rep cycle completes. */
   repScore?: RepScore;
+  /**
+   * How far the movement has gone toward the prescribed target: 0 at the
+   * plan's `restAngleDeg`, 1 at its `targetAngleDeg` (clamped), measured on
+   * the same primary signal the rep machine uses. null when the signal or
+   * the plan range is unavailable. Constraint path only.
+   */
+  targetProgress?: number | null;
+}
+
+/**
+ * Normalized progress of `value` from `rest` (0) to `target` (1), clamped —
+ * either direction (a target below rest, e.g. a closing joint, works too).
+ */
+export function progressToward(
+  value: number | null,
+  rest: number | undefined,
+  target: number | undefined,
+): number | null {
+  if (value === null || rest === undefined || target === undefined || target === rest) {
+    return null;
+  }
+  return Math.min(1, Math.max(0, (value - rest) / (target - rest)));
 }
 
 /**
@@ -412,6 +434,11 @@ export class ExerciseSession {
     tick.faults = evaluation.faults;
     tick.activeFaults = evaluation.active;
     tick.repScore = repScore;
+    tick.targetProgress = progressToward(
+      phaseTick.signalValue,
+      this.resolvedDefinition.rules.restAngleDeg,
+      this.resolvedDefinition.rules.targetAngleDeg,
+    );
     return tick;
   }
 

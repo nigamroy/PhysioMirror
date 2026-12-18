@@ -150,7 +150,9 @@
     "holdBlocked": "Fix form",
     "doneFormNotes": "Form notes recorded: {{count}}",
     "intervalsLabel": "Intervals",
-    "doneIntervals": "{{completed}} of {{target}} intervals"
+    "doneIntervals": "{{completed}} of {{target}} intervals",
+    "howFarLabel": "How far",
+    "targetLabel": "Target"
   },
   "feedback": {
     "safety": {
@@ -772,5 +774,57 @@
     "quality": "Quality: {{percent}}%",
     "pain": "Pain: {{before}} before · {{after}} after",
     "duration": "Duration: {{duration}}"
+  },
+  "walkthrough": {
+    "title": "How to do it",
+    "ready": "I'm ready — start",
+    "replay": "Hear it again",
+    "getReady": "Now stand in front of the camera. I'll tell you when you're in position.",
+    "imageLabel": "Step picture {{step}}"
+  },
+  "phaseCue": {
+    "go": "Start the movement now",
+    "hold": "Hold it there",
+    "back": "Now slowly come back",
+    "seated_knee_extension": {
+      "go": "Straighten your knee and lift your foot",
+      "back": "Slowly lower your foot"
+    },
+    "heel_slide": {
+      "go": "Slide your heel towards you",
+      "back": "Slowly slide your leg back out"
+    },
+    "straight_leg_raise": {
+      "go": "Lift your straight leg",
+      "back": "Slowly lower your leg"
+    },
+    "mini_squat": {
+      "go": "Bend your knees a little",
+      "back": "Slowly stand back up"
+    },
+    "glute_bridge": {
+      "go": "Lift your hips",
+      "back": "Slowly lower your hips"
+    },
+    "side_lying_hip_abduction": {
+      "go": "Lift your top leg",
+      "back": "Slowly lower your leg"
+    },
+    "standing_hip_flexion": {
+      "go": "Lift your knee up",
+      "back": "Slowly lower your foot"
+    },
+    "wall_squat": {
+      "go": "Slide down the wall",
+      "back": "Slowly slide back up"
+    },
+    "calf_raise": {
+      "go": "Rise up onto your toes",
+      "back": "Slowly lower your heels"
+    },
+    "shoulder_external_rotation": {
+      "go": "Rotate your forearm outward",
+      "back": "Slowly bring it back in"
+    }
   }
 }

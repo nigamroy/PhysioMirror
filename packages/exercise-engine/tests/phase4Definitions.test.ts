@@ -353,6 +353,14 @@ describe('Phase-4 definitions — fault path', () => {
     expect(ticks.at(-1)?.repCount).toBe(0);
   });
 
+  it('calf_raise: targetProgress runs 0 at rest → 1 at the plan target', () => {
+    const { ticks } = replay(CALF_RAISE, [...hold(0, 20), ...hold(1, 20)], (mode, ts) =>
+      crFrame(mode === 0 ? 0 : 0.05, ts, -0.06),
+    );
+    expect(ticks[10]?.targetProgress).toBe(0);
+    expect(ticks.at(-1)?.targetProgress).toBe(1);
+  });
+
   it('calf_raise: a straight foot (heel and toe in line, front view) is not cued', () => {
     // Device test 2026-12-16: the old cr_inversion band (0.1–0.35 heel→toe x
     // offset) only passed a turned-out foot, so a correct foot pointing at

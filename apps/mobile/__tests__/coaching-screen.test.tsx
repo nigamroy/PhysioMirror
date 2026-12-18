@@ -170,6 +170,9 @@ async function reachCoaching() {
   await renderWithProviders(<ExerciseScreen />);
   await waitFor(() => expect(screen.getByTestId('pain-before')).toBeTruthy());
   await user.press(screen.getByTestId('pain-skip'));
+  // Pain check → "How to do it" walkthrough → camera.
+  await waitFor(() => expect(screen.getByTestId('exercise-walkthrough')).toBeTruthy());
+  await user.press(screen.getByTestId('walkthrough-start'));
   // First frame: positioning gate flips ready → coaching.
   await feedFrames([frameAt(0)]);
   await waitFor(() => expect(screen.getByTestId('rep-counter')).toBeTruthy());
@@ -276,6 +279,20 @@ describe('coaching screen — constraint engine surfaces', () => {
     expect(screen.queryByTestId('hold-blocked-label')).toBeNull();
   });
 
+  test('the how-far meter fills with the engine progress toward the plan target', async () => {
+    handleFrameSpy.mockImplementation(() => tick({ targetProgress: 0.5 }));
+    await reachCoaching();
+    await feedFrames([frameAt(100)]);
+    await waitFor(() => expect(screen.getByTestId('target-meter')).toBeTruthy());
+    expect(screen.getByTestId('target-meter-fill')).toHaveStyle({ width: '50%' });
+
+    handleFrameSpy.mockImplementation(() => tick({ targetProgress: 1 }));
+    await feedFrames([frameAt(200)]);
+    await waitFor(() =>
+      expect(screen.getByTestId('target-meter-fill')).toHaveStyle({ width: '100%' }),
+    );
+  });
+
   test('escalation shows a dismissible pause suggestion', async () => {
     const user = userEvent.setup();
     handleFrameSpy.mockImplementation(() =>
@@ -294,6 +311,35 @@ describe('coaching screen — constraint engine surfaces', () => {
     await user.press(screen.getByTestId('escalation-pause'));
     await waitFor(() => expect(screen.getByTestId('paused-overlay')).toBeTruthy());
     expect(screen.queryByTestId('escalation-card')).toBeNull();
+  });
+});
+
+describe('coaching screen — spoken movement prompts', () => {
+  test('after the ready announcement, each rep starts with the exercise-specific go prompt', async () => {
+    const user = userEvent.setup();
+    const view = await renderWithProviders(<ExerciseScreen />);
+    await waitFor(() => expect(screen.getByTestId('pain-before')).toBeTruthy());
+    await user.press(screen.getByTestId('pain-skip'));
+    await waitFor(() => expect(screen.getByTestId('exercise-walkthrough')).toBeTruthy());
+    await user.press(screen.getByTestId('walkthrough-start'));
+    jest.mocked(Speech.speak).mockClear();
+    await feedFrames([frameAt(0)]); // positioning ready → coaching
+    await waitFor(() => expect(screen.getByTestId('rep-counter')).toBeTruthy());
+
+    const ready = jest.mocked(Speech.speak).mock.calls[0];
+    expect(ready?.[0]).toMatch(/in position/i);
+
+    // Wait out the voice engine's 1.5 s gap between utterances, then the
+    // first coaching tick (state idle) speaks its prompt immediately.
+    await act(() => new Promise((r) => setTimeout(r, 1600)));
+    await feedFrames([frameAt(100)]);
+    expect(Speech.speak).toHaveBeenCalledWith(
+      'Straighten your knee and lift your foot',
+      expect.anything(),
+    );
+    // Real-time waits above: unmount explicitly so this screen's intervals
+    // can't keep running into the next test.
+    await view.unmount();
   });
 });
 
@@ -336,6 +382,11 @@ describe('coaching screen — guided mode', () => {
     await renderWithProviders(<ExerciseScreen />);
     await waitFor(() => expect(screen.getByTestId('pain-before')).toBeTruthy());
     await user.press(screen.getByTestId('pain-skip'));
+    // Pain check → "How to do it" walkthrough → camera.
+    await waitFor(() => expect(screen.getByTestId('exercise-walkthrough')).toBeTruthy());
+    // The walkthrough read its first step aloud; count only the timer's speech.
+    jest.mocked(Speech.speak).mockClear();
+    await user.press(screen.getByTestId('walkthrough-start'));
 
     // Guided skips positioning → coaching shows the interval panel.
     await waitFor(() => expect(screen.getByTestId('guided-panel')).toBeTruthy());
