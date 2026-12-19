@@ -190,7 +190,7 @@ export function LivePoseCamera({
     // Kotlin impl also has a YUV fallback). ~VGA is plenty for pose.
     // 4:3 matches the sensor, so the full width is kept: a 16:9 target
     // crops the sensor's short side, which in portrait is the body's
-    // width (~49° → ~37° on the iQOO front lens). VisionCamera v5
+    // width (~49° → ~37° on the test device front lens). VisionCamera v5
     // `CommonResolutions.VGA_4_3` = 480×640.
     pixelFormat: 'rgb',
     targetResolution: CommonResolutions.VGA_4_3,

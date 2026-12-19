@@ -10,11 +10,11 @@ PhysioMirror turns a phone propped against a wall on the floor into a private, r
 > IMU floor-tilt deskew, the WhatsApp doctor card, Tamil/Telugu/Kannada voice and the native
 > Kotlin/CameraX pipeline are not built yet — see [In progress / planned](#in-progress--planned).
 
-- **[Read the 9-Slide Concept & Architecture Deck (`PhysioMirror-Pitch-Deck.pdf`)](./PhysioMirror-Pitch-Deck.pdf)**
+- **[Read the 9-Slide Project Explainer Deck (`PhysioMirror-Pitch-Deck.pdf`)](./PhysioMirror-Pitch-Deck.pdf)**
 - **[View the Interactive Web Deck & Local Webcam Pose Harness (`nigamroy.github.io/PhysioMirror`)](https://nigamroy.github.io/PhysioMirror/)**
 - **[Inspect the Core Kotlin 3D Kinematics & IMU Engine (`android-core/BiomechanicsEngine.kt`)](./android-core/BiomechanicsEngine.kt)**
 
-[![PhysioMirror 9-Slide Concept Deck](./assets/deck-cover.png)](./PhysioMirror-Pitch-Deck.pdf)
+[![PhysioMirror 9-Slide Project Explainer](./assets/deck-cover.png)](./PhysioMirror-Pitch-Deck.pdf)
 
 ---
 
@@ -157,7 +157,7 @@ These parts of the vision above are **not yet implemented** in the app code:
 ## Repository layout
 
 ```
-PhysioMirror-Pitch-Deck.pdf  9-slide concept & architecture deck
+PhysioMirror-Pitch-Deck.pdf  9-slide project explainer deck
 android-core/
   BiomechanicsEngine.kt      Kotlin IMU deskew, 1-Euro filter & knee-rehab FSM (prototype)
 assets/
@@ -332,8 +332,7 @@ pre-commit install
 
 ## Team
 
-Nigam Roy, Prasad Dhanade, Pratiksha Ovhal — built for the **iQOO Builders Cup —
-India Edition (HealthTech Track)**.
+Nigam Roy, Prasad Dhanade, and Pratiksha Ovhal.
 
 ## License / disclaimer
 

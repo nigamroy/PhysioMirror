@@ -6,7 +6,7 @@
 > Worker API frozen. The body below is the historical spec; current state
 > lives in `README.md`, `AGENTS.md`, `CLAUDE.md`, and `docs/ARCHITECTURE.md`.
 > Remaining: on-device verification pass — release APK installed on device
-> (iQOO I2202, bundle verified against the live API); walking the
+> (Android test device, bundle verified against the live API); walking the
 > `docs/MANUAL_TESTING.md` checklist.
 
 Adapted from `sanchalan-build-plan.md` to the current PhysioMirror codebase.

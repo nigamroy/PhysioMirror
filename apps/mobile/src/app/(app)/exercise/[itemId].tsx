@@ -470,7 +470,7 @@ export default function ExerciseScreen() {
   const pausedRef = useRef(false);
   /** Camera hardware controls owned here so the control row can use them. */
   // Front by default: a patient exercising alone must see the screen (the
-  // iQOO test on the back camera left them with no visual guidance). At
+  // test using the back camera left them with no visual guidance). At
   // ~2 m the front lens' ~62° long-side FOV covers ~2.4 m of height.
   const [cameraPosition, setCameraPosition] = useState<'back' | 'front'>('front');
   const [torchOn, setTorchOn] = useState(false);
